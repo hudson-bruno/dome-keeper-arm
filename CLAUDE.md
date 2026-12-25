@@ -2,10 +2,18 @@
 
 - Write everything in this repository in English: code, comments, documentation,
   commit messages, issues and pull requests.
-- Never commit game files, or anything extracted or decompiled from them. Keep
-  local copies in `game/` and generated files in `build/`.
-- Patches should carry only the changes and as little original game code as
-  possible.
+- This is a bring-your-own-game port. The deliverable is a converter that each
+  player runs on their own Steam copy, never a converted game.
+- Never commit game content, original or modified: assets, resources, text,
+  screenshots, or extracted or decompiled code. This also applies to test
+  fixtures, issues, pull requests, releases and CI artifacts. Git history keeps
+  deleted files, so check before you commit.
+- Keep local copies of the game in `game/` and generated files in `build/`.
+- Patches must not contain game code, including the context lines of a diff.
+  Allowed: our own code, resource paths, identifiers, checksums and edit
+  instructions applied to the player's copy at run time.
+- The converter must do every change from the original files, with no manual
+  step, and stop with a clear message on a game version it does not know.
 - Treat the user's Steam installation as read-only. Work on a copy.
 - The R36S is the primary target. Support for the HY320 must not make the R36S
   port worse.

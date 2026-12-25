@@ -7,6 +7,19 @@
 *.so
 *.apk
 *.zip
+*.7z
+
+# Formats used by game content, wherever they end up
+*.gdc
+*.ctex
+*.stex
+*.sample
+*.oggvorbisstr
+*.fontdata
+*.scn
+*.ogg
+*.wav
+*.mp3
 
 # Godot
 .import/
