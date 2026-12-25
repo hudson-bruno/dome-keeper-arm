@@ -1,0 +1,23 @@
+# Game files and anything derived from them
+/game/
+/build/
+*.pck
+*.exe
+*.dll
+*.so
+*.apk
+*.zip
+
+# Godot
+.import/
+.godot/
+
+# Python
+__pycache__/
+.venv/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
