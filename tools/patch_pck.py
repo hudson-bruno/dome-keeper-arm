@@ -3,6 +3,7 @@
 Usage: patch_pck.py <original.pck> <patched.pck> [--audio DIR] [--half-textures] [--free-maps] [--diagnostic] [--force]
   --audio   use re-encoded audio produced by audio.py
   --lean-monsters   the monsters' step with less work    --near-borders   make large maps faster (both: same game, see patches/)
+  --lighter-fog   draw fog with less work (see stubs/PortFog.gd)
   --screen-4x3  show the whole boot picture on a 4:3 screen
   --diagnostic   print engine memory and frame rate every 5 seconds, and flush the output at once
   --half-textures   store the textures in half_textures.json at half size
@@ -170,6 +171,7 @@ def main():
     diag = "--diagnostic" in sys.argv
     if diag:
         new["res://port_stubs/PortDiag.gd"] = stub("PortDiag"); autoloads.append(("PortDiag", "res://port_stubs/PortDiag.gd"))
+    if "--lighter-fog" in sys.argv: new["res://port_stubs/PortFog.gd"] = stub("PortFog"); autoloads.append(("PortFog", "res://port_stubs/PortFog.gd"))
     if "--near-borders" in sys.argv:
         import map_edits
         new |= map_edits.make(p.read)

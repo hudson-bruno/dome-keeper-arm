@@ -27,9 +27,18 @@ runs.
 | --- | --- | --- |
 | Dome | 18.0 ms | 56 |
 | Mine | 22.0 ms | 46 |
-| Digging | 34.2 ms | 29 |
+| Digging (one run) | 28.4 ms | 35 |
 | Wave with 3 monsters | 23.1 ms | 43 |
 | Late wave with 17 monsters | 29.7 ms | 34 |
+
+In fog a frame takes 23.4 ms, with the game's own way to draw it 27.1 ms (two runs,
+switched back and forth within each).
+
+The first use of something new can stop the game for 0.6 to 1.9 seconds, once for
+each console: the graphics driver prepares a shader and the port keeps the result
+in its `shader_cache`. Menus also had to wait for program code to come back from the
+card; `tools/memtrim/keepcode.c` keeps it in memory during a level. The game's own
+save after each wave takes up to about 0.7 seconds.
 
 Compare builds only at the same temperature: above about 80 C the console lowers
 its own clock.

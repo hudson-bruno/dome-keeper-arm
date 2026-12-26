@@ -8,6 +8,20 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().node_added.connect(_on_node_added)
 
+## Tells memtrim.so (keepcode.c) when a level runs, so that it keeps the engine's program code in memory. Not before the level has settled: what only loading
+## needs may go. The start script sets the variable; without it nothing happens.
+const SETTLED := 4.0
+var _keep := OS.get_environment("PORT_KEEP_CODE") != ""
+var _keeping := false
+var _in_level := 0.0
+
+func _process(delta: float) -> void:
+	if not _keep: return
+	_in_level = _in_level + delta if StageManager.isInLevel() else 0.0
+	if _keeping != (_in_level > SETTLED):
+		_keeping = not _keeping
+		OS.set_environment("PORT_KEEP_CODE", "1" if _keeping else "0")
+
 func _on_node_added(node: Node) -> void:
 	if not on or not node is ScrollContainer: return
 	var panel := node.get_parent()

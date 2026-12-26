@@ -200,8 +200,9 @@ fi
 preload_with() { case ":${LD_PRELOAD//[[:space:]]/:}:" in *":$1:"*) echo "$LD_PRELOAD";; *) echo "${LD_PRELOAD:+$LD_PRELOAD:}$1";; esac; }
 preload="$LD_PRELOAD"
 [ -f "$GAMEDIR/memtrim.so" ] && [ ! -e "$GAMEDIR/no-memtrim" ] && preload="$(preload_with "$GAMEDIR/memtrim.so")"
-# Godot keeps its compiled shaders, and memtrim.so changes their text (lighter.c): start afresh whenever that library is another one.
-stamp="$([ "$preload" != "$LD_PRELOAD" ] && cksum < "$GAMEDIR/memtrim.so") ${LIGHTER:-1}"
+# Godot keeps its compiled shaders; making one takes 0.3 to 1.6 seconds, in which the game stands still. memtrim.so changes their text
+# (lighter.c, nodepth.c): raise the number below whenever that changes, so that all are made again.
+stamp="$([ "$preload" != "$LD_PRELOAD" ] && echo shaders-1) ${LIGHTER:-1}"
 shaders="$CONFDIR/godot/app_userdata/Dome Keeper/shader_cache"
 [ "$(cat "$shaders/port.stamp" 2>/dev/null)" = "$stamp" ] || {
   $ESUDO rm -rf "${CONFDIR:?}/godot/app_userdata/Dome Keeper/shader_cache"
@@ -215,6 +216,9 @@ export PORT_BAKE_PIXELS=6000000
 PORT_RENDER_THREAD="" thread_option=""
 [ ! -e "$GAMEDIR/no-second-core" ] && [ "$preload" != "$LD_PRELOAD" ] && PORT_RENDER_THREAD=1 thread_option="--render-thread separate"
 echo "== second core: ${PORT_RENDER_THREAD:-off}"
+# In a level the engine's own program code stays in memory (tools/memtrim/keepcode.c); else opening a menu can wait for the card.
+# An empty file named no-keep-code here turns it off.
+PORT_KEEP_CODE=""; [ ! -e "$GAMEDIR/no-keep-code" ] && [ "$preload" != "$LD_PRELOAD" ] && PORT_KEEP_CODE=0
 # Spreading the work of a broken tile over three frames gains nothing on the R36S (measured), so tiles break as in the game.
 export DK_SPREAD=0
 # The largest map keeps the game's own rock shaders: our ready-made picture of it needs 17 MB more than there is.
@@ -245,7 +249,7 @@ fi
 
 # The MALLOC settings give freed memory back at once; without them up to 180 MB stay with the game after a loading screen
 $ESUDO env CRUSTY_BLOCK_INPUT=1 $weston_dir/westonwrap.sh headless noop kiosk crusty_x11egl \
-${preload:+"LD_PRELOAD=$preload"} MEMTRIM_LOG=1 MEMTRIM_SECONDS=4 MALLOC_ARENA_MAX=1 MALLOC_MMAP_THRESHOLD_=65536 MALLOC_TRIM_THRESHOLD_=131072 XDG_DATA_HOME="$CONFDIR" XDG_CONFIG_HOME="$CONFDIR" XDG_CACHE_HOME="$CONFDIR" PORT_UI_SCALE="$PORT_UI_SCALE" PORT_NO_RUMBLE=1 PORT_ONE_PAD="$PORT_ONE_PAD" PORT_BAKE_PIXELS="$PORT_BAKE_PIXELS" DK_SPREAD="$DK_SPREAD" DK_BAND="$DK_BAND" PORT_RENDER_THREAD="$PORT_RENDER_THREAD" $godot_dir/$godot_executable \
+${preload:+"LD_PRELOAD=$preload"} MEMTRIM_LOG=1 MEMTRIM_SECONDS=4 MALLOC_ARENA_MAX=1 MALLOC_MMAP_THRESHOLD_=65536 MALLOC_TRIM_THRESHOLD_=131072 XDG_DATA_HOME="$CONFDIR" XDG_CONFIG_HOME="$CONFDIR" XDG_CACHE_HOME="$CONFDIR" PORT_UI_SCALE="$PORT_UI_SCALE" PORT_NO_RUMBLE=1 PORT_ONE_PAD="$PORT_ONE_PAD" PORT_BAKE_PIXELS="$PORT_BAKE_PIXELS" DK_SPREAD="$DK_SPREAD" DK_BAND="$DK_BAND" PORT_KEEP_CODE="$PORT_KEEP_CODE" PORT_RENDER_THREAD="$PORT_RENDER_THREAD" $godot_dir/$godot_executable \
 --resolution ${DISPLAY_WIDTH}x${DISPLAY_HEIGHT} -f $thread_option \
 --rendering-driver opengl3_es --audio-driver ALSA --main-pack "$pck"
 echo "== game ended with code $?"

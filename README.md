@@ -71,7 +71,7 @@ in `build/`. Git ignores both.
 ## Status
 
 The converted game runs on the R36S. Measured there on 2026-12-26: about 55
-frames per second in the dome, 29 while digging and 34 in a late wave with 17
+frames per second in the dome, 35 while digging and 34 in a late wave with 17
 monsters. More in [docs/targets.md](docs/targets.md).
 
 ## Licence and ownership
