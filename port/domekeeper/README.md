@@ -17,8 +17,10 @@ Bring your own game: this folder holds no game files. You need Dome Keeper v5.0.
 - Saves are in `conf/`. A copy of the last good one is in `save-copy/`; the start script puts it back only when the current one is empty or damaged.
 - Select + Start closes the game.
 
-This is a diagnostic build. Each start writes `log.txt` here (the one before is kept as `log.previous.txt`) with the
-game's output, the GPU name and memory use every 5 seconds.
+Each start writes `log.txt` here (the one before is kept as `log.previous.txt`) with the game's output, the GPU name and
+the console's free memory every 5 seconds. More detailed diagnostics are off by default. To turn them on, convert the game
+again with `DIAGNOSTIC=1` in front of the command (`DIAGNOSTIC=1 tools/convert.sh ...`): the log then also shows the
+engine's own memory use and the frame rate every 5 seconds.
 
 ## Licence and ownership
 

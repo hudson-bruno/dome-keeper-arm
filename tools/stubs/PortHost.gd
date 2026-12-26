@@ -1,5 +1,5 @@
 extends Node
-## Whether this game is the host, looked up once a step and once a frame, before anything else runs. Monsters ask several times a step each (tools/monster_edits.py).
+## Whether this game is the host, looked up once a step and once a frame, before anything else runs. Monsters ask several times a step each (patches/monster_edits.py).
 var is_host := true
 
 func _ready() -> void:

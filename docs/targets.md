@@ -7,14 +7,14 @@ from the owner's earlier tests on their own HY320, dated 2026-12-24.
 | --- | --- | --- |
 | SoC | Rockchip RK3326 (published) | Allwinner H713 (device notes) |
 | CPU | Cortex-A35, 64-bit (published) | 4x Cortex-A53, 64-bit (device notes) |
-| GPU | Mali-G31, OpenGL ES 3.2 with ARM's driver r13p0 (measured); MP2 (published) | Mali-G31 with Panfrost (device notes) |
+| GPU | Mali-G31, OpenGL ES 3.2 with ARM's driver r13p0 (measured); the driver reports 1 core (measured), published as MP2 | Mali-G31 with Panfrost (device notes) |
 | RAM | 1 GB (published), 897 MB usable (measured) | 1 GB (device notes) |
 | Display | 640x480 (published) | 1280x720 (device notes) |
 | System | ArkOS 2.0 (07312025), kernel 4.4.189, glibc 2.30 (measured) | Arch Linux ARM, which replaced the stock Android (device notes) |
 
 ## To confirm on the devices
 
-- R36S: board revision (clones are common), number of GPU cores.
+- R36S: board revision (clones are common).
 - HY320: glibc version, OpenGL ES version reported to applications, audio.
 
 ## Speed on the R36S

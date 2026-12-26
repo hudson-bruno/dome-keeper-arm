@@ -1,7 +1,7 @@
 """Build a patched Dome Keeper pack that runs on stock Godot 4.3 (personal use, own copy only).
 
-Usage: patch_pck.py <original.pck> <patched.pck> [--audio DIR] [--half-textures] [--free-maps] [--diagnostic] [--driver] [--force]
-  --audio   use re-encoded audio produced by audio.py    --driver  add the test remote control (development only, not published)
+Usage: patch_pck.py <original.pck> <patched.pck> [--audio DIR] [--half-textures] [--free-maps] [--diagnostic] [--force]
+  --audio   use re-encoded audio produced by audio.py
   --lean-monsters   the monsters' step with less work    --near-borders   make large maps faster (both: same game, see patches/)
   --screen-4x3  show the whole boot picture on a 4:3 screen
   --diagnostic   print engine memory and frame rate every 5 seconds, and flush the output at once
@@ -140,7 +140,7 @@ def half_textures(p):
 
 def main():
     if sys.argv[1] == "--check": check_version(sys.argv[2], False); return
-    src, dst = sys.argv[1:3]; driver = "--driver" in sys.argv
+    src, dst = sys.argv[1:3]
     audio = sys.argv[sys.argv.index("--audio") + 1] if "--audio" in sys.argv else None
     assert os.path.realpath(src) != os.path.realpath(dst)
     check_version(src, "--force" in sys.argv)
@@ -170,14 +170,6 @@ def main():
     diag = "--diagnostic" in sys.argv
     if diag:
         new["res://port_stubs/PortDiag.gd"] = stub("PortDiag"); autoloads.append(("PortDiag", "res://port_stubs/PortDiag.gd"))
-    if driver:
-        new["res://port_stubs/TestDriver.gd"] = stub("TestDriver"); autoloads.append(("TestDriver", "res://port_stubs/TestDriver.gd"))
-    if "--try-wake-fog" in sys.argv: # parts of the HY320 build, not measured on the R36S yet
-        path = "res://content/map/tile/RigidBodyWakeupCall.tscn.remap"
-        new |= {"res://port_stubs/GameWake.tscn.remap": p.read(path), path: b'[remap]\n\npath="res://port_stubs/Wake.tscn"\n', "res://port_stubs/PortWake.gd": stub("PortWake"),
-                "res://port_stubs/PortFog.gd": stub("PortFog"),
-                "res://port_stubs/Wake.tscn": b'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://port_stubs/PortWake.gd" id="1"]\n\n[node name="WakeupCall" type="Node2D"]\nscript = ExtResource("1")\n'}
-        autoloads.append(("PortFog", "res://port_stubs/PortFog.gd"))
     if "--near-borders" in sys.argv:
         import map_edits
         new |= map_edits.make(p.read)
