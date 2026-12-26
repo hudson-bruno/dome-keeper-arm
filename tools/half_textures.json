@@ -1,0 +1,477 @@
+{
+"res://Splash_Screen.png": [
+1,
+1,
+1
+],
+"res://content/caves/dragoncave/backgroundtail_sheet.png": [
+1,
+1,
+1
+],
+"res://content/caves/dragoncave/dragon_sheet.png": [
+1,
+1,
+1
+],
+"res://content/caves/drillicave/drillicave_sheet.png": [
+0,
+1,
+1
+],
+"res://content/dome/collapse/collapse-sheet.png": [
+1,
+1,
+1
+],
+"res://content/dome/dome2/station/station-Sheet.png": [
+1,
+0,
+1
+],
+"res://content/dome/dome3/station/station3-sheet.png": [
+0,
+1,
+1
+],
+"res://content/gadgets/cobaltbomb/explosion.png": [
+1,
+1,
+1
+],
+"res://content/gadgets/drillbot/drillbot-Sheet.png": [
+1,
+1,
+1
+],
+"res://content/gamemode/prestige/rocket/rockethub-Sheet.png": [
+1,
+1,
+1
+],
+"res://content/keeper/keeper2/player1/player1_supersheet.png": [
+1,
+1,
+1
+],
+"res://content/keeper/keeper2/player2_supersheet.png": [
+1,
+1,
+1
+],
+"res://content/keeper/keeper2/player3_supersheet.png": [
+1,
+1,
+1
+],
+"res://content/keeper/keeper2/player4_supersheet.png": [
+1,
+1,
+1
+],
+"res://content/keeper/keeper3/keeper3_supersheet_p2.png": [
+1,
+1,
+1
+],
+"res://content/keeper/keeper3/keeper3_supersheet_p3.png": [
+1,
+1,
+1
+],
+"res://content/keeper/keeper3/keeper3_supersheet_p4.png": [
+1,
+1,
+1
+],
+"res://content/keeper/keeper4/player1/catgoblin_sheet_p1_24x33.png": [
+1,
+0,
+1
+],
+"res://content/keeper/keeper4/player1/catgoblin_sheet_p2_24x33.png": [
+1,
+0,
+1
+],
+"res://content/keeper/keeper4/player1/catgoblin_sheet_p3_24x33.png": [
+1,
+0,
+1
+],
+"res://content/keeper/keeper4/player1/catgoblin_sheet_p4_24x33.png": [
+1,
+0,
+1
+],
+"res://content/monster/bloater/bloatersheet_explosion.png": [
+1,
+1,
+1
+],
+"res://content/monster/bolter/electricity sprite.png": [
+1,
+0,
+1
+],
+"res://content/monster/bolter/sheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/breeder/sheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/burrower/bloater_summon.png": [
+1,
+1,
+1
+],
+"res://content/monster/diver/sheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/driller/largesheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/driller/sheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/flyer/sheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/mucker/sheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/phaser/sheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/phaser/sheet_new.png": [
+1,
+1,
+1
+],
+"res://content/monster/scarab/armssheet.png": [
+1,
+0,
+1
+],
+"res://content/monster/scarab/sheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/shifter/projectilesheetnewsheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/shifter/sheet.png": [
+1,
+1,
+1
+],
+"res://content/monster/stag/projectilegroundsheet.png": [
+0,
+1,
+1
+],
+"res://content/monster/stag/sheet.png": [
+1,
+0,
+1
+],
+"res://content/monster/tormentor/tormentor_sheet_no_beam.png": [
+1,
+1,
+1
+],
+"res://content/monster/worm/sheet.png": [
+1,
+0,
+1
+],
+"res://content/pets/pet6/pet6_sheet.png": [
+1,
+0,
+1
+],
+"res://content/pets/pet7/pet7_sheet.png": [
+1,
+1,
+1
+],
+"res://content/shared/explosions/explosions-Sheet_rough.png": [
+1,
+1,
+1
+],
+"res://content/shared/explosions/explosions-Sheet_shaded.png": [
+0,
+1,
+1
+],
+"res://content/weapons/artillery/circle_512.png": [
+1,
+1,
+1
+],
+"res://content/weapons/sword/javelin-pieces.png": [
+1,
+1,
+1
+],
+"res://content/worlds/gags/skyray gag.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world1/BG2_5.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world1/BG3.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world1/BG4.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world1/BG5.png": [
+1,
+0,
+1
+],
+"res://content/worlds/world1/BG7_1.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world2/Layer3.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world2/Layer6.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world2/Layer8.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world3/12.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world3/13.png": [
+1,
+0,
+1
+],
+"res://content/worlds/world3/14.png": [
+1,
+0,
+1
+],
+"res://content/worlds/world3/15.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world3/3.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world3/9.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world4/12.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world4/3.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world4/4.png": [
+1,
+0,
+1
+],
+"res://content/worlds/world4/bg.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world5/12.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world5/8.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world6/Layer10.png": [
+0,
+1,
+1
+],
+"res://content/worlds/world6/Layer13.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world6/Layer3.png": [
+1,
+0,
+1
+],
+"res://content/worlds/world6/Layer4.png": [
+1,
+0,
+1
+],
+"res://content/worlds/world6/Layer5.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world7/Layer5.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world7/Layer5_bg.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world7/Layer5_fg.png": [
+1,
+0,
+1
+],
+"res://content/worlds/world8/background_00.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world8/background_02.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world8/background_05.png": [
+1,
+0,
+1
+],
+"res://content/worlds/world8/background_06.png": [
+1,
+0,
+1
+],
+"res://content/worlds/world8/background_07.png": [
+1,
+0,
+1
+],
+"res://content/worlds/world8/background_08.png": [
+1,
+1,
+1
+],
+"res://content/worlds/world8/background_09.png": [
+1,
+1,
+1
+],
+"res://logo_bb_rawfury_seaven_pasta_DK.png": [
+1,
+1,
+0
+],
+"res://stages/intro/bb_logo_layer_0.svg": [
+1,
+1,
+1
+],
+"res://stages/intro/bb_logo_layer_1.svg": [
+1,
+1,
+0
+],
+"res://stages/intro/bb_logo_layer_eyes.svg": [
+1,
+1,
+0
+],
+"res://stages/intro/bb_logo_layer_letters.svg": [
+1,
+1,
+0
+],
+"res://stages/intro/bb_logo_layer_nose.svg": [
+1,
+1,
+1
+],
+"res://stages/landing/bg.png": [
+1,
+1,
+1
+],
+"res://stages/landing/landingdust.png": [
+1,
+1,
+1
+],
+"res://stages/title/titlescreen.png": [
+1,
+1,
+0
+],
+"res://test/city/new concept.jpg": [
+1,
+1,
+0
+],
+"res://test/city/overworldconc.png": [
+1,
+1,
+1
+],
+"res://tool/Art/s_182.png": [
+1,
+1,
+1
+]
+}

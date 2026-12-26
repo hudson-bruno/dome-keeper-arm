@@ -1,0 +1,42 @@
+{
+  "version": 4,
+  "name": "domekeeper.zip",
+  "items": [
+    "Dome Keeper.sh",
+    "domekeeper"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "Dome Keeper",
+    "porter": [
+      "hudson-bruno"
+    ],
+    "desc": "Dig for resources under your dome and get back in time to defend it against waves of monsters.",
+    "desc_md": null,
+    "inst": "Buy the game on Steam, convert your own domekeeper.pck on a PC with the port's converter and copy it into the gamedata folder.",
+    "inst_md": null,
+    "genres": [
+      "action"
+    ],
+    "image": null,
+    "rtr": false,
+    "exp": true,
+    "runtime": [
+      "weston_pkg_0.2.squashfs",
+      "godot_4.3.squashfs"
+    ],
+    "store": [
+      {
+        "name": "Steam",
+        "gameurl": "https://store.steampowered.com/app/1637320/Dome_Keeper/",
+        "developerurl": ""
+      }
+    ],
+    "availability": "paid",
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": ""
+  }
+}

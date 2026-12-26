@@ -7,16 +7,32 @@ from the owner's earlier tests on their own HY320, dated 2026-12-24.
 | --- | --- | --- |
 | SoC | Rockchip RK3326 (published) | Allwinner H713 (device notes) |
 | CPU | Cortex-A35, 64-bit (published) | 4x Cortex-A53, 64-bit (device notes) |
-| GPU | Mali-G31 MP2 (published) | Mali-G31 with Panfrost (device notes) |
-| RAM | 1 GB (published) | 1 GB (device notes) |
+| GPU | Mali-G31, OpenGL ES 3.2 with ARM's driver r13p0 (measured); MP2 (published) | Mali-G31 with Panfrost (device notes) |
+| RAM | 1 GB (published), 897 MB usable (measured) | 1 GB (device notes) |
 | Display | 640x480 (published) | 1280x720 (device notes) |
-| System | Linux, exact firmware unknown | Arch Linux ARM, which replaced the stock Android (device notes) |
+| System | ArkOS 2.0 (07312025), kernel 4.4.189, glibc 2.30 (measured) | Arch Linux ARM, which replaced the stock Android (device notes) |
 
 ## To confirm on the devices
 
-- R36S: firmware name and version, board revision (clones are common), glibc
-  version, OpenGL ES version and driver.
+- R36S: board revision (clones are common), number of GPU cores.
 - HY320: glibc version, OpenGL ES version reported to applications, audio.
+
+## Speed on the R36S
+
+Measured on the owner's R36S on 2026-12-26 at 640x480: two processor cores, medium
+map, console at about 80 C, processor clock left as ArkOS sets it, average of two
+runs.
+
+| Scene | Time per frame | Frames per second |
+| --- | --- | --- |
+| Dome | 18.0 ms | 56 |
+| Mine | 22.0 ms | 46 |
+| Digging | 34.2 ms | 29 |
+| Wave with 3 monsters | 23.1 ms | 43 |
+| Late wave with 17 monsters | 29.7 ms | 34 |
+
+Compare builds only at the same temperature: above about 80 C the console lowers
+its own clock.
 
 ## Sources
 

@@ -1,0 +1,22 @@
+#!/bin/bash
+# Bring your own game: convert your own Steam domekeeper.pck. Usage: convert.sh <domekeeper.pck> <output.pck>
+# Needs: python >= 3.14 (zstd in the standard library), a C compiler, ffmpeg with libvorbis and libwebp (or set FFMPEG).
+# HALF_TEXTURES=0 keeps full-size textures, FREE_MAPS=0 keeps the maps as they are,
+# LEAN=0 leaves the monsters' and the map maker's scripts as they are,
+# SCREEN_4X3=0 keeps the boot picture for wide screens, such as the HY320's,
+# LATIN_ONLY=0 keeps the Chinese, Japanese and Korean fonts (37 MB more memory), DIAGNOSTIC=1 prints memory use.
+set -euo pipefail
+T=$(cd "$(dirname "$0")" && pwd); in=$1; out=$2; cache=${CACHE:-$out.audio}
+python3 "$T/patch_pck.py" --check "$in"
+mkdir -p "$T/../build"
+${CC:-cc} -O2 -o "$T/../build/ima" "$T/ima.c" -lm
+${CC:-cc} -O2 -shared -fPIC -o "$T/../build/halve.so" "$T/halve.c"
+python3 "$T/audio.py" "$in" "$cache" low
+opt=()
+if [ "${LEAN:-1}" = 1 ]; then opt+=(--lean-monsters --near-borders); fi
+if [ "${HALF_TEXTURES:-1}" = 1 ]; then opt+=(--half-textures); fi
+if [ "${FREE_MAPS:-1}" = 1 ]; then opt+=(--free-maps); fi
+if [ "${LATIN_ONLY:-1}" = 1 ]; then opt+=(--latin-only); fi
+if [ "${SCREEN_4X3:-1}" = 1 ]; then opt+=(--screen-4x3); fi
+if [ "${DIAGNOSTIC:-0}" = 1 ]; then opt+=(--diagnostic); fi
+python3 "$T/patch_pck.py" "$in" "$out" --audio "$cache" "${opt[@]}"
