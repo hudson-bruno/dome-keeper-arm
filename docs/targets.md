@@ -36,12 +36,14 @@ switched back and forth within each).
 
 The graphics driver has to prepare a shader for each kind of effect, 0.6 to 1.9 seconds
 each on the R36S, once for each console. `tools/stubs/PortEffects.gd` does this for all
-of them at the first start (165 effects, 0.9 seconds each; at least 109 MB of memory were
-free while 116 of them were made in one go) and the port keeps the results in its `shader_cache`. They are
-made again when the driver or our changes to shaders change; after an update only new
-ones are made. Menus also had to wait for program code to come back from the
-card; `tools/memtrim/keepcode.c` keeps it in memory during a level. The game's own
-save after each wave takes up to about 0.7 seconds.
+of them at the first start (165 effects in 167 seconds, measured from an empty store; at
+least 139 MB of memory stayed free) and the port keeps the results in its `shader_cache`.
+They are made again when the driver or our changes to shaders change; after an update
+only new ones are made. Menus also had to wait for program code to come back from the
+card; `tools/memtrim/keepcode.c` keeps it in memory during a level. The save at
+the start and end of each wave is written on another core (`tools/stubs/PortSave.gd`): the
+longest frame there went from 181-217 ms to 52-71 ms (three waves each way in one run,
+with the save in memory instead of on the card).
 
 Compare builds only at the same temperature: above about 80 C the console lowers
 its own clock.

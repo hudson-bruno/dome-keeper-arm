@@ -160,8 +160,8 @@ def main():
     new["res://port_stubs/PortInterface.gd"] = stub("PortInterface")
     if "--free-maps" in sys.argv:
         new["res://port_stubs/PortMemory.gd"] = stub("PortMemory"); autoloads.append(("PortMemory", "res://port_stubs/PortMemory.gd"))
-    import bake_shaders
-    new |= bake_shaders.make(p.read)
+    import bake_shaders, save_edits
+    new |= bake_shaders.make(p.read) | save_edits.make(p.read)
     new["res://port_stubs/PortPanel.gd"] = stub("PortPanel")
     new["res://port_stubs/PortSave.gd"] = stub("PortSave")
     new |= tree_door(p)
