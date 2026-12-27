@@ -34,3 +34,11 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# Made by the converter and by the port on the device
+*.pck.audio/
+*.import
+*.log
+log*.txt
+/port/domekeeper/conf/
+/port/domekeeper/save-copy/

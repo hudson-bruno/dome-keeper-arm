@@ -5,12 +5,12 @@ A bring-your-own-game port of
 low-power Linux ARM devices.
 
 You supply the game from your own Steam copy. This project supplies only a
-script that converts it on your computer.
+converter that you run on your computer, and our own code for the device.
 
 | Target | Priority | Status |
 | --- | --- | --- |
-| R36S handheld | Primary | Testing feasibility |
-| HY320 projector (Allwinner H713) | Secondary, if feasible | Testing feasibility |
+| R36S handheld | Primary | Playable, still being made faster |
+| HY320 projector (Allwinner H713) | Secondary | Playable in the owner's tests; its own settings are not in this repository yet |
 
 See [docs/targets.md](docs/targets.md) for what is known about each device and
 [docs/development.md](docs/development.md) for the build environment.
@@ -18,12 +18,34 @@ See [docs/targets.md](docs/targets.md) for what is known about each device and
 ## Bring your own game
 
 This repository contains no game files: no art, audio, text, levels or game code,
-original or modified. The planned process is:
+original or modified. You need:
 
-1. Buy and install Dome Keeper on Steam.
-2. Run the converter on your computer. It reads your installation and does not
-   change it.
-3. Copy the result to your device.
+- Dome Keeper v5.0.8.25 from Steam. The converter stops on any other version.
+- Linux on a PC (Arch Linux in WSL works) with the packages in
+  [docs/development.md](docs/development.md).
+- A device with PortMaster.
+
+Then:
+
+1. Convert your own file. It is only read, never changed:
+
+   ```
+   mkdir -p build
+   tools/convert.sh "/path/to/Dome Keeper/domekeeper.pck" build/domekeeper.pck
+   ```
+
+2. Build our memory library for the device:
+
+   ```
+   tools/memtrim/build.sh port/domekeeper/memtrim.so
+   ```
+
+3. Copy the contents of `port/` into the device's `ports` folder.
+4. Copy `build/domekeeper.pck` into `ports/domekeeper/gamedata/`.
+5. Start Dome Keeper from the ports menu. Settings and limits are in
+   [port/domekeeper/README.md](port/domekeeper/README.md).
+
+Online play, leaderboards, Steam features and DLC do not work.
 
 The converted game still contains the original game, so it is for your own use.
 Do not share or upload it.
@@ -43,11 +65,23 @@ in `build/`. Git ignores both.
 | --- | --- |
 | `docs/` | Device notes and technical decisions |
 | `patches/` | Edit instructions that the converter applies to your copy, without game code |
-| `tools/` | The converter and its helper scripts |
+| `port/` | The start script and the port folder for PortMaster |
+| `tools/` | The converter, our own scripts that it adds to the game (`stubs/`) and the source of the memory library (`memtrim/`) |
 
 ## Status
 
-The converter is not available yet, so there is nothing to run.
+The converted game runs on the R36S. Measured there on 2026-12-26: about 55
+frames per second in the dome, 35 while digging and 34 in a late wave with 17
+monsters. More in [docs/targets.md](docs/targets.md).
 
-Dome Keeper belongs to its developer and publisher. This project is unofficial
-and is not affiliated with them.
+## Licence and ownership
+
+- Our own code is under the [MIT licence](LICENSE). The licence covers nothing
+  else.
+- Dome Keeper, with its code, art, sound and name, belongs to its creators. This
+  is an unofficial fan project, not made or supported by them.
+- The port runs on these projects, which are not included here; PortMaster
+  provides them on the device:
+  [Godot Engine](https://github.com/godotengine/godot) (MIT),
+  [PortMaster](https://github.com/PortsMaster/PortMaster-GUI) (MIT) and
+  [Westonpack](https://github.com/binarycounter/Westonpack) (MIT).
