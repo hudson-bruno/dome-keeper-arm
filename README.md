@@ -74,7 +74,8 @@ in `build/`. Git ignores both.
 
 The converted game runs on the R36S. Measured there on 2026-12-26: about 55
 frames per second in the dome, 35 while digging and 34 in a late wave with 17
-monsters. It also runs on the HY320, at 55 to 60 frames per second. More in
+monsters. On the HY320 it runs at 57 to 60 frames per second, less while
+digging in a long run. More in
 [docs/targets.md](docs/targets.md).
 
 ## Licence and ownership
