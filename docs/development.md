@@ -25,4 +25,6 @@ Run these on the console with a copy of the save, besides an ordinary game:
   still holds one can crash. The debug engine reports such places as "previously freed".
 - The landing cutscene: it must fill the screen, also with a larger interface.
 - The first start with an empty `shader_cache`, interrupted once.
-- Save, close the game and continue.
+- Save, close the game and continue. Dig in the continued run too: the game sets up the
+  mine in another way there, so it can be slower than a new run.
+- Close the game by force while it saves; the next start must load a complete save.
