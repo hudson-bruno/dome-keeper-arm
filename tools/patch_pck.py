@@ -4,6 +4,7 @@ Usage: patch_pck.py <original.pck> <patched.pck> [--audio DIR] [--half-textures]
   --audio   use re-encoded audio produced by audio.py
   --lean-monsters   the monsters' step with less work    --near-borders   make large maps faster (both: same game, see patches/)
   --lighter-fog   draw fog with less work (see stubs/PortFog.gd)
+  --prepare-effects   make the graphics driver's shaders for all effects at the first start (see stubs/PortEffects.gd)
   --screen-4x3  show the whole boot picture on a 4:3 screen
   --diagnostic   print engine memory and frame rate every 5 seconds, and flush the output at once
   --half-textures   store the textures in half_textures.json at half size
@@ -178,6 +179,7 @@ def main():
     if "--lean-monsters" in sys.argv:
         import monster_edits
         new |= monster_edits.make(p.read); new["res://port_stubs/PortHost.gd"] = stub("PortHost"); autoloads.append(("PortHost", "res://port_stubs/PortHost.gd"))
+    if "--prepare-effects" in sys.argv: new["res://port_stubs/PortEffects.gd"] = stub("PortEffects"); autoloads.append(("PortEffects", "res://port_stubs/PortEffects.gd"))
     new["res://project.binary"] = patch_project(p.read("res://project.binary"), autoloads, diag)
     new["res://.godot/extension_list.cfg"] = b"\n"
     for path, old, repl in RENAMES + (RENAMES_MAPS if "--free-maps" in sys.argv else []): new[path] = rename_identifier(p.read(path), old, repl)
@@ -201,6 +203,9 @@ def main():
         small, = [k for k in p.files if LATIN_FONT.search(k)]; big = [k for k in p.files if CJK_FONTS.search(k)]
         assert len(big) == 5
         for k in big: new[k] = p.read(small)
+    if "--prepare-effects" in sys.argv: # last, because it lists the shaders as they are now
+        import effects
+        new["res://port_stubs/effects.json"] = effects.listing(set(p.files) | set(new), lambda n: new[n] if n in new else p.read(n))
     entries = [(k, None) for k in p.files if k not in new] + [(k, v) for k, v in new.items()]
     dirsize = sum(4 + (len(k.encode()) + 3 & ~3) + 36 for k, _ in entries)
     filebase = 20 + 12 + 64 + 4 + dirsize; filebase += -filebase % 32

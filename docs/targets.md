@@ -34,9 +34,12 @@ runs.
 In fog a frame takes 23.4 ms, with the game's own way to draw it 27.1 ms (two runs,
 switched back and forth within each).
 
-The first use of something new can stop the game for 0.6 to 1.9 seconds, once for
-each console: the graphics driver prepares a shader and the port keeps the result
-in its `shader_cache`. Menus also had to wait for program code to come back from the
+The graphics driver has to prepare a shader for each kind of effect, 0.6 to 1.9 seconds
+each on the R36S, once for each console. `tools/stubs/PortEffects.gd` does this for all
+of them at the first start (164 effects, 0.9 seconds each, measured from an empty store;
+least free memory 46 MB) and the port keeps the results in its `shader_cache`. They are
+made again when the driver or our changes to shaders change; after an update only new
+ones are made. Menus also had to wait for program code to come back from the
 card; `tools/memtrim/keepcode.c` keeps it in memory during a level. The game's own
 save after each wave takes up to about 0.7 seconds.
 

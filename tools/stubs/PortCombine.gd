@@ -194,3 +194,8 @@ func _process(_delta: float) -> void:
 	if _graded:
 		var mode := Environment.BG_CLEAR_COLOR if ours else Environment.BG_CANVAS
 		if _env.background_mode != mode: _env.background_mode = mode
+
+## For PortEffects: the shaders made here, so that they can be prepared before a game.
+func port_shaders() -> Array:
+	if OS.get_environment("DK_COMBINE") == "0": return []
+	return [WORLD.replace("GRADE", CUBIC), BOTH_SAME.replace("GRADE", CUBIC)] + ["filter_linear", "filter_nearest"].map(func(f): return BOTH_GRADED.replace("GRADE", CUBIC).replace("FILTER", f))

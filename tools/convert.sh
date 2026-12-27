@@ -2,6 +2,7 @@
 # Bring your own game: convert your own Steam domekeeper.pck. Usage: convert.sh <domekeeper.pck> <output.pck>
 # Needs: python >= 3.14 (zstd in the standard library), a C compiler, ffmpeg with libvorbis and libwebp (or set FFMPEG).
 # HALF_TEXTURES=0 keeps full-size textures, FREE_MAPS=0 keeps the maps as they are,
+# EFFECTS=0 leaves out the preparation of all effects at the first start (about 3 minutes, then the game no longer stops for them),
 # LIGHT_FOG=0 keeps the game's own way to draw fog, LEAN=0 leaves the monsters' and the map maker's scripts as they are,
 # SCREEN_4X3=0 keeps the boot picture for wide screens, such as the HY320's,
 # LATIN_ONLY=0 keeps the Chinese, Japanese and Korean fonts (37 MB more memory), DIAGNOSTIC=1 prints memory use.
@@ -15,6 +16,7 @@ python3 "$T/audio.py" "$in" "$cache" low
 opt=()
 if [ "${LEAN:-1}" = 1 ]; then opt+=(--lean-monsters --near-borders); fi
 if [ "${LIGHT_FOG:-1}" = 1 ]; then opt+=(--lighter-fog); fi
+if [ "${EFFECTS:-1}" = 1 ]; then opt+=(--prepare-effects); fi
 if [ "${HALF_TEXTURES:-1}" = 1 ]; then opt+=(--half-textures); fi
 if [ "${FREE_MAPS:-1}" = 1 ]; then opt+=(--free-maps); fi
 if [ "${LATIN_ONLY:-1}" = 1 ]; then opt+=(--latin-only); fi

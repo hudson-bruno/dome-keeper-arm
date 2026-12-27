@@ -175,3 +175,6 @@ func _make() -> void:
 	_mesh.custom_aabb = AABB(Vector3(-120, -120, -1), Vector3(240, 240, 2)) # how far a piece can get, so that it is not left out at the edge
 	_shader = Shader.new()
 	_shader.code = CODE
+
+## For PortEffects: the shaders made here, so that they can be prepared before a game.
+func port_shaders() -> Array: return [CODE]

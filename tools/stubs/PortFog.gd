@@ -92,3 +92,6 @@ func _grid() -> ArrayMesh: # a unit square
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
+
+## For PortEffects: the shaders made here, so that they can be prepared before a game.
+func port_shaders() -> Array: return [_lighter(load(PATH).code)].filter(func(c): return c != "") if on else []

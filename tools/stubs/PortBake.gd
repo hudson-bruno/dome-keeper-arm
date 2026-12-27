@@ -45,8 +45,7 @@ class Layer:
 		RenderingServer.canvas_item_set_material(item, game_material.get_rid())
 		look.shader = Shader.new()
 		var size := Vector2(sprite.texture.get_size())
-		look.shader.code = show_code if not band else show_code.replace("texture(TEXTURE, UV)", "texture(band_map, vec2(UV.x, fract(UV.y * turns)))") \
-			.replace("uniform vec2 pixel_size;", "uniform vec2 pixel_size;\nuniform sampler2D band_map : filter_nearest, repeat_disable;\nuniform float turns;")
+		look.shader.code = show_code if not band else _banded(show_code)
 		look.set_shader_parameter("pixel_size", size)
 		look.set_shader_parameter("light_map", map.get_node("ViewportLights").get_texture())
 		sprite.material = look
@@ -66,6 +65,10 @@ class Layer:
 				RenderingServer.canvas_item_add_texture_rect_region(item, Rect2(Vector2(part.position.x, y), part.size), source, part, Color.WHITE, false, false)
 				from = Rect2(from.position.x, part.end.y, from.size.x, from.size.y - part.size.y)
 			if not band: RenderingServer.canvas_item_add_texture_rect_region(item, a, source, a, Color.WHITE, false, false)
+
+	static func _banded(code: String) -> String:
+		return code.replace("texture(TEXTURE, UV)", "texture(band_map, vec2(UV.x, fract(UV.y * turns)))") \
+			.replace("uniform vec2 pixel_size;", "uniform vec2 pixel_size;\nuniform sampler2D band_map : filter_nearest, repeat_disable;\nuniform float turns;")
 
 	## The game's own shader again, while the view shows more rows than the band has.
 	func as_in_the_game(yes: bool, bake: Shader) -> void:
@@ -306,3 +309,6 @@ func _same_end(a: PackedByteArray, b: PackedByteArray) -> int:
 		if a.slice(mid, high + 1) == b.slice(mid, high + 1): high = mid - 1
 		else: low = mid
 	return a.size() - 1 - low
+
+## For PortEffects: the shaders made here, so that they can be prepared before a game.
+func port_shaders() -> Array: return [ROCK_SHOW, _back_show, Layer._banded(ROCK_SHOW), Layer._banded(_back_show)] if _back_show else []

@@ -14,8 +14,9 @@ Bring your own game: this folder holds no game files. You need Dome Keeper v5.0.
 - `memtrim.so` (source in `tools/memtrim`) gives unused memory back while the game runs. An empty file named `no-memtrim` here turns it off.
 - The game draws on a second processor core, which makes busy scenes much faster. An empty file named `no-second-core` here turns that off.
 - In a level the engine's program code stays in memory, so that a menu does not wait for the card. An empty file named `no-keep-code` here turns that off.
-- The first time that something new appears, the game stands still for up to a second or two, once: the graphics driver prepares it and the result is kept in
-  `conf/godot/app_userdata/Dome Keeper/shader_cache`. Leave that folder in place when you update the port.
+- The first start takes about three minutes longer and shows "Preparing effects": the graphics driver prepares every effect of the game, so that
+  the game does not stop for a second when one appears for the first time. This happens once; if it is interrupted, the next start goes on from
+  there. The result is kept in `conf/godot/app_userdata/Dome Keeper/shader_cache`. Leave that folder in place when you update the port.
 - Controller vibration is always off here: on some of these consoles the same output switches the USB port's power.
 - Saves are in `conf/`. A copy of the last good one is in `save-copy/`; the start script puts it back only when the current one is empty or damaged.
 - Select + Start closes the game.
