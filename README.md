@@ -10,7 +10,7 @@ converter that you run on your computer, and our own code for the device.
 | Target | Priority | Status |
 | --- | --- | --- |
 | R36S handheld | Primary | Playable, still being made faster |
-| HY320 projector (Allwinner H713) | Secondary | Playable in the owner's tests; its own settings are not in this repository yet |
+| HY320 projector (Allwinner H713) | Secondary | Playable, see [port-hy320/README.md](port-hy320/README.md) |
 
 See [docs/targets.md](docs/targets.md) for what is known about each device and
 [docs/development.md](docs/development.md) for the build environment.
@@ -23,9 +23,10 @@ original or modified. You need:
 - Dome Keeper v5.0.8.25 from Steam. The converter stops on any other version.
 - Linux on a PC (Arch Linux in WSL works) with the packages in
   [docs/development.md](docs/development.md).
-- A device with PortMaster.
+- A device with PortMaster, or an HY320.
 
-Then:
+For the HY320, follow [port-hy320/README.md](port-hy320/README.md). For the R36S and
+other PortMaster devices:
 
 1. Convert your own file. It is only read, never changed:
 
@@ -66,13 +67,15 @@ in `build/`. Git ignores both.
 | `docs/` | Device notes and technical decisions |
 | `patches/` | Edit instructions that the converter applies to your copy, without game code |
 | `port/` | The start script and the port folder for PortMaster |
+| `port-hy320/` | The start script, menu entry and instructions for the HY320 |
 | `tools/` | The converter, our own scripts that it adds to the game (`stubs/`) and the source of the memory library (`memtrim/`) |
 
 ## Status
 
 The converted game runs on the R36S. Measured there on 2026-12-26: about 55
 frames per second in the dome, 35 while digging and 34 in a late wave with 17
-monsters. More in [docs/targets.md](docs/targets.md).
+monsters. It also runs on the HY320, at 55 to 60 frames per second. More in
+[docs/targets.md](docs/targets.md).
 
 ## Licence and ownership
 

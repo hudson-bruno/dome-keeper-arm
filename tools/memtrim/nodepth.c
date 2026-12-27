@@ -37,9 +37,19 @@ extern void *rt_library(void *, const char *, void *);
 extern void *of_wrap(const char *, void *); /* onefence.c */
 extern int of_wants(const char *);
 extern void *li_wrap(const char *, void *); /* lighter.c */
+#ifdef HY320
+extern void *st_wrap(const char *, void *); /* hy320/straight.c */
+extern int st_wants(const char *);
+void *gl_find(const char *name) { return next_lookup ? next_lookup(name) : 0; }
+#define ST_WRAP(name, found) st_wrap(name, found)
+#define ST_WANTS(name) st_wants(name)
+#else
+#define ST_WRAP(name, found) (found)
+#define ST_WANTS(name) 0
+#endif
 static void *wrap(const char *name, void *found) {
   if (!found || !name) return found;
-  found = li_wrap(name, of_wrap(name, found));
+  found = li_wrap(name, of_wrap(name, ST_WRAP(name, found)));
   if (rt_on && rt_wants(name)) return rt_wrap(name, found);
   if (!mode) return found;
   /* Another preloaded library may wrap the same call. Stay in front of the first one found; a different one later is asked for by
@@ -64,8 +74,8 @@ void *dlsym(void *library, const char *name) {
     void *own = rt_library(library, name, next_dlsym(library, name));
     if (own) return own;
   }
-  if (rt_on && rt_wants(name)) return rt_wrap(name, of_wrap(name, next_dlsym(library, name)));
-  if (of_wants(name)) return of_wrap(name, next_dlsym(library, name));
+  if (rt_on && rt_wants(name)) return rt_wrap(name, of_wrap(name, ST_WRAP(name, next_dlsym(library, name))));
+  if (of_wants(name) || ST_WANTS(name)) return of_wrap(name, ST_WRAP(name, next_dlsym(library, name)));
   if (name && name[0] == 'e' && same(name, "eglGetProcAddress")) {
     void *found = next_dlsym(library, name);
     if (!found || found == (void *)lookup || (next_lookup && next_lookup != (lookup_t)found)) return found;

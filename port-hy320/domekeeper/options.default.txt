@@ -1,0 +1,1 @@
+{"renderHalfRes":true,"fullscreen":true,"targetfps":60,"pauseWhenOutOfFocus":false,"allowOnlineMultiplayer":false,"allowCrashReports":false,"onlineMultiplayerDecided":true}

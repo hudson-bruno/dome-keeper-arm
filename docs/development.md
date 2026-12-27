@@ -16,6 +16,12 @@ and do not assume `apt`.
 The same game file, settings and ffmpeg version give the same output, byte for
 byte. Another ffmpeg version may encode the sound differently.
 
+## Two targets, one converter
+
+`TARGET=hy320` is needed for both `tools/convert.sh` and `tools/memtrim/build.sh`. Without
+it, the result must not change when only HY320 parts are edited. Convert once with `main`
+and once with your branch, and compare the two files with `cmp`.
+
 ## What to test before a release
 
 Run these on the console with a copy of the save, besides an ordinary game:

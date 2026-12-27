@@ -1,0 +1,4 @@
+title = "Dome Keeper"
+command = ["bash", "run.sh"]
+stop = ["pkill", "-TERM", "-f", "^/roms/ports/domekeeper/godot43\\.aarch64 "]
+gpu_driver = "mali"
