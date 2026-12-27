@@ -2,6 +2,8 @@
 
 - Write everything in this repository in English: code, comments, documentation,
   commit messages, issues and pull requests.
+- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for
+  commit messages and pull request titles, for example `fix: keep the last save`.
 - This is a bring-your-own-game port. The deliverable is a converter that each
   player runs on their own Steam copy, never a converted game.
 - Never commit game content, original or modified: assets, resources, text,
