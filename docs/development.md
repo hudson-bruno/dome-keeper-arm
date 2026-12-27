@@ -15,3 +15,14 @@ and do not assume `apt`.
 
 The same game file, settings and ffmpeg version give the same output, byte for
 byte. Another ffmpeg version may encode the sound differently.
+
+## What to test before a release
+
+Run these on the console with a copy of the save, besides an ordinary game:
+
+- End a run, confirm an unlock and go to the new-game screen, several times in a row
+  without closing the game. Objects of the old level are gone by then, so a script that
+  still holds one can crash. The debug engine reports such places as "previously freed".
+- The landing cutscene: it must fill the screen, also with a larger interface.
+- The first start with an empty `shader_cache`, interrupted once.
+- Save, close the game and continue.
