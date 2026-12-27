@@ -36,8 +36,8 @@ switched back and forth within each).
 
 The graphics driver has to prepare a shader for each kind of effect, 0.6 to 1.9 seconds
 each on the R36S, once for each console. `tools/stubs/PortEffects.gd` does this for all
-of them at the first start (164 effects, 0.9 seconds each, measured from an empty store;
-least free memory 46 MB) and the port keeps the results in its `shader_cache`. They are
+of them at the first start (165 effects, 0.9 seconds each; at least 109 MB of memory were
+free while 116 of them were made in one go) and the port keeps the results in its `shader_cache`. They are
 made again when the driver or our changes to shaders change; after an update only new
 ones are made. Menus also had to wait for program code to come back from the
 card; `tools/memtrim/keepcode.c` keeps it in memory during a level. The game's own
