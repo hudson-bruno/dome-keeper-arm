@@ -6,7 +6,16 @@ var on := OS.get_environment("DK_FIT") != "0"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().node_added.connect(func(n: Node): if on and n is LandingStage: n.ready.connect(_fill.bind(n), CONNECT_ONE_SHOT))
 	get_tree().node_added.connect(func(n: Node): if on and n.has_method("onOffersGenerated"): n.ready.connect(_watch.bind(n), CONNECT_ONE_SHOT))
+
+## The dome's fall at the start of a run is painted for 16:9. On a higher picture the game shows more of it, above the end of the painted sky, as a black
+## band; and bigger menus enlarge and move the whole scene. Here it gets its place back, and is shown as high as painted, with less at the sides.
+func _fill(stage: Node) -> void:
+	var view: Control = stage.get_node("CanvasLayer/SubViewportContainer")
+	view.scale /= get_window().content_scale_factor
+	var size := Vector2(get_viewport().size)
+	stage.viewport_scale_factor = minf(stage.viewport_scale_factor, CONST.BASE_RESOLUTION.y / size.y) # the game's camera follows this value
 
 func _watch(popup: Control) -> void: # the popup listens to the same signal and fills itself first
 	if is_instance_valid(Level.stage): Level.stage.offersGenerated.connect(func(_a, _b, _c, _d, _e): _fit(popup))
