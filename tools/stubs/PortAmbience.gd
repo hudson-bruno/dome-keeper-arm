@@ -22,8 +22,9 @@ func _process(delta: float) -> void:
 	_time += delta
 	_frame += 1
 	if _frame < EVERY: return
-	for node in _nodes.duplicate():
-		if not is_instance_valid(node): _nodes.erase(node)
+	for i in range(_nodes.size() - 1, -1, -1):
+		var node = _nodes[i]
+		if not is_instance_valid(node): _nodes.remove_at(i) # by its number: erase() looks into the object that is gone, and the release engine crashes there
 		elif node.is_inside_tree() and node.can_process(): node._process(_time)
 	_frame = 0
 	_time = 0.0
