@@ -23,6 +23,9 @@ def decode(d):
 def smaller(px, w, h, half_x, half_y, pick):
     """Halve either axis of RGBA8 pixels. pick = 0: box filter on premultiplied colour, for painted images. pick = 1: keep the most frequent pixel of
     each block. Needed for sprites whose red and blue values are indices into the game's palettes: a mean of two indices would be an unrelated colour."""
+    if h > 256: # in strips: the work needs many times the memory of the picture
+        row = w * 4; h = h >> half_y << half_y
+        return b"".join(smaller(px[y * row:(y + 256) * row], w, min(256, h - y), half_x, half_y, pick) for y in range(0, h, 256))
     nw, nh = w >> half_x, h >> half_y; px = np.frombuffer(px, np.uint8).reshape(h, w, 4)
     p = np.stack([px[j:nh << half_y:1 << half_y, i:nw << half_x:1 << half_x] for j in range(half_y + 1) for i in range(half_x + 1)]); n = len(p)
     seen = p[..., 3] != 0
