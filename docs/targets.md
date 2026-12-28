@@ -33,6 +33,9 @@ runs.
 In fog a frame takes 23.4 ms, with the game's own way to draw it 27.1 ms (two runs,
 switched back and forth within each).
 
+From the menu to the title the start takes 57 to 58 seconds, 70 without `--fast-start` (measured
+on 2026-12-28). Most of that is one processor core preparing the game's scripts.
+
 The graphics driver has to prepare a shader for each kind of effect, 0.6 to 1.9 seconds
 each on the R36S, once for each console. `tools/stubs/PortEffects.gd` does this for all
 of them at the first start (165 effects in 167 seconds, measured from an empty store; at

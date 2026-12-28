@@ -22,7 +22,7 @@
 </style>
 <body data-state="start">
 <h1>Convert your Dome Keeper for the R36S</h1>
-<p>Choose the <code>domekeeper.pck</code> of your own Steam copy. This page converts it on your computer. The game is not uploaded anywhere, and your file is only read.</p>
+<p>Choose the <code>domekeeper.pck</code> of your own Steam copy, version 5.0.8.25 for Windows. This page converts it on your computer. The game is not uploaded anywhere, and your file is only read.</p>
 <div class="in start">
   <label id="drop">Drop <code>domekeeper.pck</code> here, or choose it:<input type="file" id="pick" accept=".pck"></label>
   <p>On Windows it is usually in <code>C:\Program Files (x86)\Steam\steamapps\common\Dome Keeper</code>. In Steam: right-click the game, Manage, Browse local files.</p>
@@ -33,6 +33,7 @@
 <p><button id="save" class="in done">Save the port</button> <button id="again" class="in done failed">Convert another file</button></p>
 <div class="in done">
   <p>Unpack <code>dome-keeper-r36s.zip</code> into the <code>ports</code> folder of your device (<code>/roms/ports</code> on ArkOS), so that <code>Dome Keeper.sh</code> and the folder <code>domekeeper</code> are in it. Then start Dome Keeper from the ports menu. The first start takes about three minutes longer.</p>
+  <p>The device needs PortMaster, which downloads two more parts at the first start. The R36S has no Wi-Fi of its own: without an adapter, <a href="https://github.com/hudson-bruno/dome-keeper-port/blob/main/port/domekeeper/README.md#without-wi-fi">copy them by hand</a>.</p>
   <p>The zip holds your copy of the game. Please do not share or upload it.</p>
 </div>
 <div id="kept" hidden>
