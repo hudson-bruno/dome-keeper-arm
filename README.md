@@ -23,7 +23,8 @@ See [docs/targets.md](docs/targets.md) for what is known about each device.
   late wave with 17 monsters (measured on 2026-12-26). The largest map is much slower.
 - On the HY320, 57 to 60 frames per second, less while digging in a long run.
 - On the R36S the start takes about a minute. The first one takes about three minutes
-  more, once, while the graphics driver prepares the effects.
+  more, once, while the graphics driver prepares the effects. Opening the screen for a new
+  game takes about 25 seconds.
 - Online play, leaderboards, Steam features and DLC do not work. Local split screen is
   untested.
 - Sound is mono at 22 kHz and the largest textures have half their size, to fit into
@@ -37,7 +38,8 @@ This repository contains no game files: no art, audio, text, levels or game code
 original or modified. You need:
 
 - Dome Keeper v5.0.8.25 from Steam, the Windows version. The converter stops on any other version.
-- Windows 10 or 11 on a 64-bit PC, with about 2 GB of free space. Linux works too, see below.
+- Windows on a 64-bit PC, with about 2 GB of free space. Windows 11 is tested; Windows 10 should
+  work but is not tested. Linux works too, see below.
 - A device with PortMaster, or an HY320.
 
 For the R36S and other PortMaster devices:
@@ -56,8 +58,8 @@ For the R36S and other PortMaster devices:
 3. Copy everything inside the folder `port` into the device's `ports` folder (`/roms/ports` on
    ArkOS), so that `Dome Keeper.sh` and the folder `domekeeper` are in it.
 4. PortMaster downloads the two runtimes that the port needs, Godot and Westonpack, at the
-   first start. A device without Wi-Fi needs them copied by hand, see
-   [port/domekeeper/README.md](port/domekeeper/README.md).
+   first start. The R36S has no Wi-Fi of its own: without an adapter, copy them by hand as
+   described under "Without Wi-Fi" in [port/domekeeper/README.md](port/domekeeper/README.md#without-wi-fi).
 5. Start Dome Keeper from the ports menu. Settings and limits are in
    [port/domekeeper/README.md](port/domekeeper/README.md).
 
@@ -80,7 +82,8 @@ Do not share or upload it.
 | `The download failed` | `convert.bat` needs the internet the first time. Try again |
 | `Dome Keeper was not found in your Steam libraries` | Drop `domekeeper.pck` from the game's folder on `convert.bat` |
 | `Converted game not found` on the device | The conversion is missing or its file was not copied. It must be `ports/domekeeper/gamedata/domekeeper.pck` |
-| `This port requires the latest PortMaster` | Update PortMaster. Without Wi-Fi, see the runtimes in the [port's README](port/domekeeper/README.md) |
+| `This port requires the latest PortMaster` | Update PortMaster. Without Wi-Fi, see "Without Wi-Fi" in the [port's README](port/domekeeper/README.md#without-wi-fi) |
+| The game does not start and `log.txt` says `could not mount` | A runtime is missing. See "Without Wi-Fi" in the [port's README](port/domekeeper/README.md#without-wi-fi) |
 | "Preparing effects" at the first start | This is normal. If it is interrupted, the next start goes on from there |
 | Anything else | [Open an issue](../../issues/new/choose) with the text of `ports/domekeeper/log.txt` |
 

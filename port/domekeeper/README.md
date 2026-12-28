@@ -1,10 +1,10 @@
-# Dome Keeper for Linux ARM handhelds (test build)
+# Dome Keeper for Linux ARM handhelds
 
 Bring your own game: this folder holds no game files. You need Dome Keeper v5.0.8.25 from
 [Steam](https://store.steampowered.com/app/1637320/Dome_Keeper/). Convert your own `domekeeper.pck` on a PC with
 `convert.bat` (Linux: `tools/convert.sh`); the result belongs in `gamedata/domekeeper.pck`.
 
-- Runs on PortMaster's `godot_4.3` and `weston_pkg_0.2` runtimes. Without Wi-Fi, copy both files into `runtimes/`.
+- Runs on PortMaster's `godot_4.3` and `weston_pkg_0.2` runtimes, see below for a device without Wi-Fi.
 - Online play, leaderboards, Steam features and DLC are not available. The missing services are replaced by small
   stubs that always answer "offline".
 - The converter re-encodes the sound (mono, 22 kHz), halves the largest textures and frees unused maps to fit in 1 GB.
@@ -22,6 +22,18 @@ Bring your own game: this folder holds no game files. You need Dome Keeper v5.0.
 - Controller vibration is always off here: on some of these consoles the same output switches the USB port's power.
 - Saves are in `conf/`. A copy of the last good one is in `save-copy/`; the start script puts it back only when the current one is empty or damaged.
 - Select + Start closes the game.
+
+## Without Wi-Fi
+
+PortMaster downloads the two runtimes at the first start. The R36S has no Wi-Fi of its own, so download them on your PC,
+make a folder named `runtimes` here in `domekeeper`, and put them into it with these shorter names:
+
+| Download from PortMaster | Name in `runtimes` |
+|--|--|
+| [godot_4.3.aarch64.squashfs](https://github.com/PortsMaster/PortMaster-New/raw/main/runtimes/godot_4.3.aarch64.squashfs) (24 MB) | `godot_4.3.squashfs` |
+| [weston_pkg_0.2.aarch64.squashfs](https://github.com/PortsMaster/PortMaster-New/raw/main/runtimes/weston_pkg_0.2.aarch64.squashfs) (55 MB) | `weston_pkg_0.2.squashfs` |
+
+If another port has already installed one of them in PortMaster, that one is used.
 
 ## Controls
 

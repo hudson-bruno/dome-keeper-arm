@@ -64,7 +64,9 @@ file from `tools/convert.py`, with `--fast-start` in both, 12555 of 12775 files 
 - 76 sound effects, because of rounding. The difference is at least 51 dB below the sound.
 - The boot picture, with the same pixels.
 
-The converted game has not been tested on a device.
+On 2026-12-28 a game file made by the page in Chrome ran on the owner's R36S: the title, a new run, the upgrades
+menu and a continued run. A script played these; nobody has played a long run with it by hand. The zip itself was
+not unpacked and started from the ports menu there. Its other files are the same as in `port/`.
 
 ## Missing
 
