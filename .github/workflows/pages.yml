@@ -1,0 +1,47 @@
+name: Web page
+
+# Puts the web page online with GitHub Pages. Only by hand: Actions, Web page, Run workflow. It does nothing while the repository is private.
+# Before the first time, choose "GitHub Actions" as the source under Settings, Pages.
+# Runs without the game: nothing here may need, download or upload a game file.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+
+jobs:
+  build:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: sudo apt-get update && sudo apt-get install -y clang lld
+      - run: tools/check_content.sh
+      - run: mkdir -p build && tools/memtrim/build.sh build/memtrim.so
+      - run: npm ci
+        working-directory: web
+      - name: The page, with the source code that the licence of ffmpeg asks for
+        run: python web/build.py --sources
+      - run: node web/smoke.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

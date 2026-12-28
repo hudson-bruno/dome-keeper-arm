@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dome Keeper port: convert your game</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#c9c4bb, #4a463f); --accent: light-dark(#8a4b12, #f0a650); }
+  body { font: 17px/1.55 system-ui, sans-serif; max-width: 38rem; margin: 0 auto; padding: 3rem 1.25rem; background: light-dark(#fbf9f5, #1b1917); color: light-dark(#2a2621, #ece6dc); }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .75rem; }
+  code { font-size: .9em; overflow-wrap: anywhere; }
+  #drop { display: block; border: 2px dashed var(--line); border-radius: 10px; padding: 2.25rem 1rem; text-align: center; cursor: pointer; margin: 1.5rem 0; }
+  #drop.over, #drop:focus-within, #drop:hover { border-color: var(--accent); }
+  #pick { display: block; margin: 1rem auto 0; max-width: 100%; }
+  progress { width: 100%; height: .75rem; accent-color: var(--accent); }
+  button { font: inherit; padding: .55rem 1.1rem; border-radius: 8px; border: 1px solid var(--accent); background: none; color: inherit; cursor: pointer; }
+  #save { background: var(--accent); color: light-dark(#fff, #1b1917); }
+  details { margin-top: 2rem; } pre { white-space: pre-wrap; font-size: .8rem; }
+  footer { margin-top: 3rem; font-size: .85rem; }
+  .in { display: none; }
+  [data-state=start] .start, [data-state=working] .working, [data-state=done] .done, [data-state=failed] .failed { display: revert; }
+</style>
+<body data-state="start">
+<h1>Convert your Dome Keeper for the R36S</h1>
+<p>Choose the <code>domekeeper.pck</code> of your own Steam copy. This page converts it on your computer. The game is not uploaded anywhere, and your file is only read.</p>
+<div class="in start">
+  <label id="drop">Drop <code>domekeeper.pck</code> here, or choose it:<input type="file" id="pick" accept=".pck"></label>
+  <p>On Windows it is usually in <code>C:\Program Files (x86)\Steam\steamapps\common\Dome Keeper</code>. In Steam: right-click the game, Manage, Browse local files.</p>
+  <p>The conversion needs about 500 MB of free disk space. Keep this tab open while it works.</p>
+</div>
+<p id="status" role="status" class="in working done failed"></p>
+<progress id="bar" class="in working" max="1" value="0" aria-label="Progress"></progress>
+<p><button id="save" class="in done">Save the port</button> <button id="again" class="in done failed">Convert another file</button></p>
+<div class="in done">
+  <p>Unpack <code>dome-keeper-r36s.zip</code> into the <code>ports</code> folder of your device (<code>/roms/ports</code> on ArkOS), so that <code>Dome Keeper.sh</code> and the folder <code>domekeeper</code> are in it. Then start Dome Keeper from the ports menu. The first start takes about three minutes longer.</p>
+  <p>The zip holds your copy of the game. Please do not share or upload it.</p>
+</div>
+<div id="kept" hidden>
+  <p>This browser keeps a copy of the zip, about 170 MB, until the next conversion. When yours is saved, you can remove it.</p>
+  <p><button id="remove">Remove the copy</button></p>
+</div>
+<details><summary>Details</summary><pre id="log"></pre></details>
+<footer>An unofficial fan project, not made or supported by the makers of Dome Keeper. <a href="https://github.com/hudson-bruno/dome-keeper-port">Source code and help</a> &middot; <a href="licenses.html">Licences</a></footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>
