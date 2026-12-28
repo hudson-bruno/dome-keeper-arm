@@ -23,7 +23,7 @@ jobs:
       - name: Shell scripts
         run: git ls-files -z '*.sh' | xargs -0 shellcheck -S error -s bash
       - name: Python files
-        run: python -m compileall -q tools patches
+        run: python -m compileall -q tools patches web
       - name: The zip for players
         run: tools/package.sh build/dome-keeper-port.zip
       - uses: actions/upload-artifact@v4

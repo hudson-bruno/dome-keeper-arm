@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "The parts that the web page loads, with pinned versions. Not published to npm.",
+  "dependencies": {
+    "@ffmpeg/core": "0.13.0",
+    "pyodide": "314.0.8"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

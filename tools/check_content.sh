@@ -3,7 +3,7 @@
 # this cannot see game code pasted into a text file, so read every change as well.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-allowed='\.(md|txt|py|sh|c|gd|json|toml|yml|ver|bat)$|^(LICENSE|\.editorconfig|\.gitattributes|\.gitignore)$'
+allowed='\.(md|txt|py|sh|c|gd|json|toml|yml|ver|bat|html|js|mjs)$|^(LICENSE|\.editorconfig|\.gitattributes|\.gitignore)$'
 bad=0
 while IFS= read -r -d '' file; do
   if ! [[ "$file" =~ $allowed ]]; then echo "not an allowed kind of file: $file"; bad=1; fi

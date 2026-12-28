@@ -94,6 +94,7 @@ Please do not ask the game's developers for help with this port.
 | `patches/` | Edit instructions that the converter applies to your copy, without game code |
 | `port/` | The start script and the port folder for PortMaster |
 | `port-hy320/` | The start script, menu entry and instructions for the HY320 |
+| `web/` | A prototype of a web page that converts the game in the browser |
 | `tools/` | The converter, our own scripts that it adds to the game (`stubs/`) and the source of the memory library (`memtrim/`) |
 
 When working on the converter, keep local copies in `game/` and generated files

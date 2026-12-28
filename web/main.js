@@ -1,0 +1,106 @@
+// The page: starts the workers, gives out the work and offers the finished file. Nothing leaves the computer.
+const NAME = "domekeeper.pck";
+const $ = (id) => document.getElementById(id);
+const settings = new URLSearchParams(location.search);
+const WORKERS = Number(settings.get("workers")) || Math.max(1, Math.min(navigator.hardwareConcurrency || 2, (navigator.deviceMemory ?? 8) < 8 ? 2 : 4));
+
+class Helper {
+  constructor(game, onlog) {
+    this.worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+    this.onlog = onlog;
+    this.worker.onmessage = ({ data }) => {
+      if ("log" in data) return this.onlog(data.log);
+      const { resolve, reject } = this.waiting;
+      "error" in data ? reject(new Error(data.error)) : resolve(data.done);
+    };
+    this.worker.onerror = (e) => this.waiting?.reject(new Error(e.message || "A part of the page could not be loaded."));
+    this.ready = this.ask("start", { game });
+  }
+  ask(command, values) {
+    return new Promise((resolve, reject) => { this.waiting = { resolve, reject }; this.worker.postMessage({ command, ...values }); });
+  }
+  stop() { this.worker.terminate(); }
+}
+
+export async function convert(game, { onprogress = () => {}, onlog = () => {} } = {}) {
+  const start = performance.now(), seconds = () => (performance.now() - start) / 1000, times = {}, helpers = [];
+  const root = await navigator.storage.getDirectory();
+  await root.removeEntry(NAME).catch(() => {}); // an earlier result
+  const { quota, usage } = await navigator.storage.estimate();
+  if (quota - usage < 500 * 2 ** 20) throw new Error(`The browser may only use ${Math.floor((quota - usage) / 2 ** 20)} MB of the disk. Free some space and try again.`);
+  try {
+    onprogress("Starting", 0);
+    const first = new Helper(game, onlog); helpers.push(first);
+    await first.ready;
+    const jobs = await first.ask("jobs").catch(async (e) => { await first.ask("check"); throw e; }); // an unknown game: say so
+    times.started = seconds();
+    const total = jobs.reduce((sum, j) => sum + j[2], 0), results = { sound: [], texture: [] }, spent = {};
+    let next = 0, done = 0;
+    const work = async (helper) => {
+      await helper.ready;
+      while (next < jobs.length) {
+        const [kind, path, size] = jobs[next++], t = performance.now();
+        results[kind].push(await helper.ask("convert", { kind, path }));
+        const type = path.slice(path.lastIndexOf(".") + 1);
+        spent[type] = (spent[type] ?? 0) + (performance.now() - t) / 1000;
+        onprogress("Converting sound and pictures", (done += size) / total);
+      }
+    };
+    // The first worker checks the version of the game meanwhile; an unknown one stops everything.
+    const checked = first.ask("check").then(() => { times.checked = seconds(); return work(first); });
+    for (let i = 1; i < WORKERS; i++) helpers.push(new Helper(game, onlog));
+    await Promise.all([checked, ...helpers.slice(1).map(work)]);
+    times.converted = seconds();
+    const memory = await Promise.all(helpers.map((h) => h.ask("memory")));
+    for (const h of helpers.splice(1)) h.stop(); // gives their memory back
+    onprogress("Writing the new file", 1);
+    await first.ask("finish", { sounds: results.sound, textures: results.texture, name: NAME });
+    times.finished = seconds();
+    memory.push(await first.ask("memory"));
+    return { file: await (await root.getFileHandle(NAME)).getFile(), report: { workers: WORKERS, times, spent, memory } };
+  } finally {
+    for (const h of helpers) h.stop();
+  }
+}
+
+async function save(file) {
+  if (!window.showSaveFilePicker) { // Firefox and Safari: a normal download
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: NAME });
+    a.click();
+    return;
+  }
+  const target = await window.showSaveFilePicker({ suggestedName: NAME }).catch(() => null);
+  if (!target) return;
+  await file.stream().pipeTo(await target.createWritable());
+  $("status").textContent = "Saved.";
+}
+
+function show(state) { document.body.dataset.state = state; }
+
+async function run(game) {
+  show("working");
+  const wake = await navigator.wakeLock?.request("screen").catch(() => null);
+  try {
+    const { file, report } = await convert(game, {
+      onprogress(text, part) { $("status").textContent = text; $("bar").value = part; },
+      onlog(text) { $("log").textContent += text + "\n"; },
+    });
+    $("status").textContent = `Done in ${Math.round(report.times.finished)} seconds. The new file has ${Math.round(file.size / 2 ** 20)} MB.`;
+    $("log").textContent += JSON.stringify(report, null, 1) + "\n";
+    $("save").onclick = () => save(file);
+    show("done");
+    window.conversion = { report, size: file.size };
+  } catch (e) {
+    $("status").textContent = e.message;
+    show("failed");
+    window.conversion = { error: e.message };
+  } finally { wake?.release(); }
+}
+
+const pick = $("pick"), drop = $("drop");
+pick.onchange = () => pick.files[0] && run(pick.files[0]);
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) run(e.dataTransfer.files[0]); };
+$("again").onclick = () => { pick.value = ""; show("start"); };
+window.onbeforeunload = (e) => { if (document.body.dataset.state === "working") e.preventDefault(); };

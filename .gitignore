@@ -42,3 +42,6 @@ Thumbs.db
 log*.txt
 /port/domekeeper/conf/
 /port/domekeeper/save-copy/
+
+# The web page
+node_modules/
