@@ -38,7 +38,10 @@ try {
     if (data.command === "finish") { const h = await (await (await navigator.storage.getDirectory()).getFileHandle(data.name, { create: true })).createSyncAccessHandle(); h.write(new Uint8Array(9)); h.close(); }
     postMessage({ done: data.command === "jobs" ? [] : null }); };` }));
   await page.goto(origin + base);
-  const check = async (what, script) => { if (!(await page.waitForFunction(script, null, { timeout: 10000 }).catch(() => false))) problems.push(`failed: ${what}`); };
+  const check = async (what, script) => { // asks again for up to 10 seconds; waitForFunction would take an unfinished answer for a yes
+    for (let i = 0; i < 100; i++) { if (await page.evaluate(script)) return; await page.waitForTimeout(100); }
+    problems.push(`failed: ${what}`);
+  };
   const kept = (yes) => `(async () => { const f = await (await navigator.storage.getDirectory()).getFileHandle("dome-keeper-r36s.zip").catch(() => null); return !!f === ${yes} && document.getElementById("kept").hidden === ${!yes}; })()`;
   await check("no copy at first", kept(false));
   await page.setInputFiles("#pick", { name: "domekeeper.pck", mimeType: "application/octet-stream", buffer: empty });

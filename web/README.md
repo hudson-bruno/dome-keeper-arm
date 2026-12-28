@@ -83,5 +83,7 @@ nothing while the repository is private.
 
 The page distributes other people's programs, so it has to follow their licences. `licenses.html` names them. ffmpeg.wasm
 is under the GPL, version 2 or later: `build.py --sources` puts its complete source code, about 95 MB, and the licence next
-to the page. The workflow does that; never put a site online that was made without it. For a new version of ffmpeg.wasm, change `package.json` and `FFMPEG_WASM` in `build.py` together. For a
-new version of Pyodide, also change the links in `licenses.html`.
+to the page. The workflow does that; never put a site online that was made without it.
+
+For a new version of ffmpeg.wasm, change `package.json` and `FFMPEG_WASM` in `build.py` together. For a new version of
+Pyodide, also change the links in `licenses.html`.
