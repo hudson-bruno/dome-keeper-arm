@@ -33,7 +33,7 @@ func _stay_below(sky: Node) -> void:
 			if top < INF: camera.limit_top = ceili(top)
 			return
 		await get_tree().process_frame
-	print("PortFit: no level camera found, the sky's upper end may be seen")
+	if StageManager.isInLevel(): print("PortFit: no level camera found, the sky's upper end may be seen") # the new-game screen has a sky too, but no such camera
 
 func _watch(popup: Control) -> void: # the popup listens to the same signal and fills itself first
 	if is_instance_valid(Level.stage): Level.stage.offersGenerated.connect(func(_a, _b, _c, _d, _e): _fit(popup))
