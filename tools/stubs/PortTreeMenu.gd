@@ -21,10 +21,12 @@ func _ready() -> void:
 
 func _show(yes: bool) -> void: RenderingServer.canvas_item_set_visible(get_canvas_item(), yes)
 
-## Too faint to be seen, but the graphics driver does all its work for it.
+## Too faint and too small to be seen, but the graphics driver does all its work for it. Faint alone is not enough: the lines' shader ignores it.
+## The next change of the position gives the menu its size back.
 func show_faintly() -> void:
 	RenderingServer.canvas_item_set_modulate(get_canvas_item(), Color(1, 1, 1, 0.01))
 	position.y = 0.0
+	RenderingServer.canvas_item_set_transform(get_canvas_item(), Transform2D(0.0, Vector2.ONE / 512.0, 0.0, Vector2.ZERO))
 	_show(true)
 
 func _ids(root: String) -> Array:
