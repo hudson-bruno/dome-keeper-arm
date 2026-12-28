@@ -5,6 +5,7 @@ Usage: patch_pck.py <original.pck> <patched.pck> [--audio DIR] [--half-textures]
   --lean-monsters   the monsters' step with less work    --near-borders   make large maps faster (both: same game, see patches/)
   --lighter-fog   draw fog with less work (see stubs/PortFog.gd)
   --prepare-effects   make the graphics driver's shaders for all effects at the first start (see stubs/PortEffects.gd)
+  --fast-start   the same way to the title in less time (see fast_start.py)
   --screen-4x3  show the whole boot picture on a 4:3 screen
   --hy320   for the HY320 projector: its own way to draw, see hy320.py (has its own fog, so without --lighter-fog)
   --diagnostic   print engine memory and frame rate every 5 seconds, and flush the output at once
@@ -225,6 +226,9 @@ def main():
     if "--prepare-effects" in sys.argv: # last, because it lists the shaders as they are now
         import effects
         new["res://port_stubs/effects.json"] = effects.listing(set(p.files) | set(new), lambda n: new[n] if n in new else p.read(n))
+    if "--fast-start" in sys.argv: # after all other changes, for the same reason
+        import fast_start
+        new |= fast_start.make(set(p.files) | set(new), lambda n: new[n] if n in new else p.read(n))
     entries = [(k, None) for k in p.files if k not in new] + [(k, v) for k, v in new.items()]
     dirsize = sum(4 + (len(k.encode()) + 3 & ~3) + 36 for k, _ in entries)
     filebase = 20 + 12 + 64 + 4 + dirsize; filebase += -filebase % 32
