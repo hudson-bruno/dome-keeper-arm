@@ -39,5 +39,7 @@ what no longer matches, test on a device and only then add the checksum.
 
 ## Releases
 
-`tools/package.sh` makes `build/domekeeper.zip`: the port folder with the memory library
-already built, without the game. Attach only this file to a release.
+A tag such as `v1.0.0` makes a draft release on GitHub with the zip for players. Read it, try the
+zip on a device and then publish it. `tools/package.sh` makes the same zip on your own computer:
+the converter and the port folders with the memory library already built, without the game.
+Attach only this file to a release.

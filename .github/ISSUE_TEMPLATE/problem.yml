@@ -41,7 +41,7 @@ body:
     id: log
     attributes:
       label: Log
-      description: The text of `ports/domekeeper/log.txt` (or `log.previous.txt` when you have started the game again since), or what `convert.sh` printed. Read it first and remove anything private.
+      description: The text of `ports/domekeeper/log.txt` (or `log.previous.txt` when you have started the game again since), or what the converter printed. Read it first and remove anything private.
       render: text
   - type: checkboxes
     id: own
