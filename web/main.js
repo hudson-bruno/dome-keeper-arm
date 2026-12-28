@@ -70,16 +70,33 @@ async function save(file) {
     a.click();
     return;
   }
-  const target = await window.showSaveFilePicker({ suggestedName: NAME }).catch(() => null);
-  if (!target) return;
-  await file.stream().pipeTo(await target.createWritable());
-  $("status").textContent = "Saved.";
+  try {
+    const target = await window.showSaveFilePicker({ suggestedName: NAME });
+    $("status").textContent = "Saving";
+    await file.stream().pipeTo(await target.createWritable());
+    $("status").textContent = "Saved.";
+  } catch (e) {
+    if (e.name !== "AbortError") $("status").textContent = `The zip could not be saved: ${e.message} Check that there is enough free space and try again.`; // AbortError: the player closed the window
+  }
+}
+
+// The zip stays in the browser's storage, so that it can be saved again.
+async function showKept() {
+  const root = await navigator.storage.getDirectory();
+  $("kept").hidden = !(await root.getFileHandle(NAME).catch(() => null));
+}
+
+async function removeKept() {
+  await (await navigator.storage.getDirectory()).removeEntry(NAME).catch(() => {});
+  if (document.body.dataset.state === "done") { pick.value = ""; show("start"); }
+  await showKept();
 }
 
 function show(state) { document.body.dataset.state = state; }
 
 async function run(game) {
   show("working");
+  $("kept").hidden = true;
   const wake = await navigator.wakeLock?.request("screen").catch(() => null);
   try {
     const { file, report } = await convert(game, {
@@ -95,7 +112,7 @@ async function run(game) {
     $("status").textContent = e.message;
     show("failed");
     window.conversion = { error: e.message };
-  } finally { wake?.release(); }
+  } finally { wake?.release(); await showKept(); }
 }
 
 const pick = $("pick"), drop = $("drop");
@@ -104,4 +121,6 @@ drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
 drop.ondragleave = () => drop.classList.remove("over");
 drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) run(e.dataTransfer.files[0]); };
 $("again").onclick = () => { pick.value = ""; show("start"); };
+$("remove").onclick = removeKept;
+showKept();
 window.onbeforeunload = (e) => { if (document.body.dataset.state === "working") e.preventDefault(); };

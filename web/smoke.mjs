@@ -33,6 +33,30 @@ try {
     console.log(`${name}: ${error}`);
     if (!error?.startsWith(wanted)) problems.push(`${name}: unexpected answer`);
   }
+  // What the player sees after a conversion, with a worker that only writes a small file.
+  await page.route("**/worker.js", (route) => route.fulfill({ contentType: "text/javascript", body: `onmessage = async ({ data }) => {
+    if (data.command === "finish") { const h = await (await (await navigator.storage.getDirectory()).getFileHandle(data.name, { create: true })).createSyncAccessHandle(); h.write(new Uint8Array(9)); h.close(); }
+    postMessage({ done: data.command === "jobs" ? [] : null }); };` }));
+  await page.goto(origin + base);
+  const check = async (what, script) => { if (!(await page.waitForFunction(script, null, { timeout: 10000 }).catch(() => false))) problems.push(`failed: ${what}`); };
+  const kept = (yes) => `(async () => { const f = await (await navigator.storage.getDirectory()).getFileHandle("dome-keeper-r36s.zip").catch(() => null); return !!f === ${yes} && document.getElementById("kept").hidden === ${!yes}; })()`;
+  await check("no copy at first", kept(false));
+  await page.setInputFiles("#pick", { name: "domekeeper.pck", mimeType: "application/octet-stream", buffer: empty });
+  await check("done", () => document.body.dataset.state === "done");
+  await check("the copy is offered for removal", kept(true));
+  await page.evaluate(() => { window.showSaveFilePicker = async () => ({ createWritable: async () => { throw new DOMException("The disk is full.", "QuotaExceededError"); } }); });
+  await page.click("#save");
+  await check("a failed save is shown", () => document.getElementById("status").textContent.includes("could not be saved: The disk is full."));
+  await page.evaluate(() => { window.showSaveFilePicker = async () => ({ createWritable: async () => new WritableStream({ write(c) { window.saved = (window.saved ?? 0) + c.length; } }) }); });
+  await page.click("#save");
+  await check("saved", () => document.getElementById("status").textContent === "Saved." && window.saved === 9);
+  await page.reload();
+  await check("the copy is still offered after a reload", kept(true));
+  await page.click("#remove");
+  await check("the copy is removed", kept(false));
+  await page.unroute("**/worker.js");
+  if (!(await page.textContent("footer")).includes("help \u00b7 Licences")) problems.push("a broken character in the footer");
+  console.log("saving and removing tested");
   if (fs.existsSync(path.join(site, "source"))) {
     for (const start of ["licenses.html", "source/"]) {
       await page.goto(origin + base + start);

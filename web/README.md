@@ -16,7 +16,7 @@ It runs the same Python files as `tools/convert.py`, with
 - `bridge.py`: replaces what a browser does not have (other programs, processes). The
   rest of `tools/` and `patches/` is used unchanged.
 - `build.py`: puts the page together in `build/site`.
-- `smoke.mjs`: opens the finished page without the game and checks that it loads and refuses other files.
+- `smoke.mjs`: opens the finished page without the game and checks that it loads, refuses other files, and saves and removes the zip.
 - `measure.mjs`, `compare.py`: convert a real file in a hidden Chrome, Edge or Firefox on Windows, and
   compare the result with that of `tools/convert.py`.
 
@@ -79,8 +79,9 @@ nothing while the repository is private.
 1. Make the repository public.
 2. Under Settings, Pages, choose "GitHub Actions" as the source.
 3. Under Actions, Web page, choose "Run workflow". Do the same after a change that players should get.
+   The workflow has not run yet, so check the first page that it makes.
 
 The page distributes other people's programs, so it has to follow their licences. `licenses.html` names them. ffmpeg.wasm
 is under the GPL, version 2 or later: `build.py --sources` puts its complete source code, about 95 MB, and the licence next
-to the page. For a new version of ffmpeg.wasm, change `package.json` and `FFMPEG_WASM` in `build.py` together. For a
+to the page. The workflow does that; never put a site online that was made without it. For a new version of ffmpeg.wasm, change `package.json` and `FFMPEG_WASM` in `build.py` together. For a
 new version of Pyodide, also change the links in `licenses.html`.
