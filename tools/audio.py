@@ -104,7 +104,7 @@ def main():
     os.makedirs(out, exist_ok=True); p = Pck(src); sil = b"\0" * (rate // 4 * 2); tiny = tmp3 = None
     if mode == "tiny": tiny = encode(sil, rate, VORBIS); tmp3 = encode(sil, rate, ["-c:a", "libmp3lame", "-b:a", "24k", "-f", "mp3"])
     ks = sorted((k for k in p.files if k.endswith((".sample", ".oggvorbisstr", ".mp3str"))), key=lambda k: -p.files[k][1])
-    with ProcessPoolExecutor(min(os.cpu_count() or 4, 61)) as ex: res = list(ex.map(one, [(src, k, out, mode, rate, tiny, tmp3) for k in ks]))
+    with ProcessPoolExecutor(min(os.process_cpu_count() or 4, 61)) as ex: res = list(ex.map(one, [(src, k, out, mode, rate, tiny, tmp3) for k in ks]))
     for k, _, _, e in res:
         if e: print("FAILED", k, e)
     for x in (".sample", ".oggvorbisstr", ".mp3str"): print(f"{mode} {x}: {sum(k.endswith(x) for k in ks)} files, {sum(p.files[k][1] for k in ks if k.endswith(x)) / 1048576:.1f} -> {sum(r[2] for r in res if r[0].endswith(x)) / 1048576:.1f} MB")
