@@ -1,10 +1,15 @@
 # Development environment
 
-Builds run directly in Arch Linux on WSL. Do not use an Ubuntu WSL distribution.
-Docker is not required.
+The project is built directly in Arch Linux on WSL, without Docker, and only this has
+been tested. Scripts must run there: use `pacman` package names in instructions and do
+not assume `apt`.
 
-Scripts must therefore run on Arch: use `pacman` package names in instructions
-and do not assume `apt`.
+```
+sudo pacman -S --needed python gcc ffmpeg clang lld git
+```
+
+Another Linux should work when it has these packages. Many still have an older Python;
+the converter checks this first and says so.
 
 | Package | Needed for |
 | --- | --- |
@@ -12,6 +17,7 @@ and do not assume `apt`.
 | `gcc` | Two small helpers that the converter builds in `build/` |
 | `ffmpeg` with libvorbis and libwebp | Sound and pictures; set `FFMPEG` to use another one |
 | `clang`, `lld` | `tools/memtrim/build.sh`, which builds for ARM64 without device headers |
+| `git` | Getting the project. `tools/package.sh` packs only committed files when there is a git folder |
 
 The same game file, settings and ffmpeg version give the same output, byte for
 byte. Another ffmpeg version may encode the sound differently.

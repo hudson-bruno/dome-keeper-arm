@@ -1,0 +1,23 @@
+name: Device report
+description: Tell others how the port runs on a device that is not in the list yet
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device, processor and memory
+      placeholder: RG353V, RK3566, 2 GB
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and its version
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: How does it run?
+      description: Start, sound, controls, saving, and a long run if you played one. Say what you did not try. Text only, no pictures of the game.
+    validations:
+      required: true
