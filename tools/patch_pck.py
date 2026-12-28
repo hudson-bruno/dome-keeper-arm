@@ -6,6 +6,7 @@ Usage: patch_pck.py <original.pck> <patched.pck> [--audio DIR] [--half-textures]
   --lighter-fog   draw fog with less work (see stubs/PortFog.gd)
   --prepare-effects   make the graphics driver's shaders for all effects at the first start (see stubs/PortEffects.gd)
   --screen-4x3  show the whole boot picture on a 4:3 screen
+  --hy320   for the HY320 projector: its own way to draw, see hy320.py (has its own fog, so without --lighter-fog)
   --diagnostic   print engine memory and frame rate every 5 seconds, and flush the output at once
   --half-textures   store the textures in half_textures.json at half size
   --free-maps   free off-screen loadout maps and draw the maps' soft masks at half size
@@ -19,6 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "../patches")]
 from pck import Pck
+TARGET = None
+if "--hy320" in sys.argv: import hy320 as TARGET
 
 KNOWN = {"43a1a940f5ef6c736ca98723e729ce7a491d291c7e07c584f5d8cd30b214824d": "Dome Keeper v5.0.8.25 (Steam, Windows)"}
 
@@ -31,7 +34,9 @@ def check_version(path, force):
     if not force: sys.exit(msg + "\nNothing was written. Use --force to try anyway.")
     print("WARNING:", msg)
 
-def stub(n): return open(os.path.join(HERE, "stubs", n + ".gd"), "rb").read()
+def stub(n):
+    if TARGET: return TARGET.stub(n)
+    return open(os.path.join(HERE, "stubs", n + ".gd"), "rb").read()
 def gstr(s):
     b = s.encode(); return struct.pack("<II", 4, len(b)) + b + b"\0" * (-len(b) % 4)
 
@@ -157,6 +162,7 @@ def main():
     new["res://.godot/global_script_class_cache.cfg"] = (cache[:i] + add + cache[i:]).encode()
     new["res://port_stubs/PlayFabServices.gd"] = stub("PlayFabServices")
     autoloads = [("PlayFabServices", "res://port_stubs/PlayFabServices.gd"), ("PortInterface", "res://port_stubs/PortInterface.gd")]
+    if TARGET: new["res://port_stubs/PortNodes.gd"] = stub("PortNodes"); autoloads.insert(1, ("PortNodes", "res://port_stubs/PortNodes.gd")) # before all that ask it
     new["res://port_stubs/PortInterface.gd"] = stub("PortInterface")
     if "--free-maps" in sys.argv:
         new["res://port_stubs/PortMemory.gd"] = stub("PortMemory"); autoloads.append(("PortMemory", "res://port_stubs/PortMemory.gd"))
@@ -165,14 +171,15 @@ def main():
     new["res://port_stubs/PortPanel.gd"] = stub("PortPanel")
     new["res://port_stubs/PortSave.gd"] = stub("PortSave")
     new |= tree_door(p)
-    for name in ("PortPanels", "PortBake", "PortCombine", "PortSky", "PortLights", "PortSounds", "PortStart", "PortSpecks", "PortBits", "PortAmbience", "PortFit", "PortTree"):
+    if TARGET: del new["res://port_stubs/back_show.gdshader"]; new |= TARGET.make(p.read) # it has its own
+    for name in TARGET.AUTOLOADS if TARGET else ("PortPanels", "PortBake", "PortCombine", "PortSky", "PortLights", "PortSounds", "PortStart", "PortSpecks", "PortBits", "PortAmbience", "PortFit", "PortTree"):
         new[f"res://port_stubs/{name}.gd"] = stub(name); autoloads.append((name, f"res://port_stubs/{name}.gd"))
     new |= light_bits(p)
     if "--all-music" not in sys.argv: new |= lazy_music(p)
     diag = "--diagnostic" in sys.argv
     if diag:
         new["res://port_stubs/PortDiag.gd"] = stub("PortDiag"); autoloads.append(("PortDiag", "res://port_stubs/PortDiag.gd"))
-    if "--lighter-fog" in sys.argv: new["res://port_stubs/PortFog.gd"] = stub("PortFog"); autoloads.append(("PortFog", "res://port_stubs/PortFog.gd"))
+    if "--lighter-fog" in sys.argv and not TARGET: new["res://port_stubs/PortFog.gd"] = stub("PortFog"); autoloads.append(("PortFog", "res://port_stubs/PortFog.gd"))
     if "--near-borders" in sys.argv:
         import map_edits
         new |= map_edits.make(p.read)

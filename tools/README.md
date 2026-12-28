@@ -11,7 +11,11 @@ not embed game content.
 - `effects.py`: finds every effect in the player's copy that needs a shader, for the
   preparation at the first start (`stubs/PortEffects.gd`).
 - `bake_shaders.py`, `fast_shaders.py`, `gdres.py`, `pck.py`: shaders and file formats.
+- `hy320.py`: what `convert.sh` does differently with `TARGET=hy320`. The scripts for that
+  target are in `stubs/hy320/`. A file there is used instead of the one with the same name
+  in `stubs/`, so a fix in one of the two may be needed in the other as well.
 - `stubs/`: our own scripts that the converter adds to the game, and offline
   replacements for the online services.
 - `memtrim/`: a small library that gives unused memory back and lets the game draw
-  on a second processor core. `build.sh` builds it.
+  on a second processor core. `build.sh` builds it; with `TARGET=hy320` it adds
+  `memtrim/hy320/` and the parts marked `HY320`.
