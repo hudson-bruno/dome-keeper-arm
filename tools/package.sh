@@ -1,21 +1,17 @@
 #!/bin/bash
-# Makes the zip for PortMaster devices from port/, with the memory library already built. Usage: package.sh [output.zip]
-# It holds only our own files, never a converted game that is in the folder. Needs clang, lld and python3.
+# Makes the zip for players: the converter, and the port folders with the memory library already built. Usage: package.sh [output.zip]
+# It holds only our own files, as committed: a converted game in the folder cannot get in. Needs git, clang, lld and python3.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-out=$(realpath -m "${1:-build/domekeeper.zip}")
+out=$(realpath -m "${1:-build/dome-keeper-port.zip}")
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+tools/check_content.sh
 mkdir -p "$(dirname "$out")"
-if [ -e .git ]; then
-  tools/check_content.sh
-  git archive HEAD port | tar -x -C "$work" # only what is committed
-else # downloaded without git: only the kinds of files that we have there
-  find port \( -name conf -o -name save-copy -o -name runtimes \) -prune -o -type f \( -name '*.sh' -o -name '*.md' -o -name port.json \
-    -o -name LICENSE.txt -o -name PUT_CONVERTED_PCK_HERE.txt \) -print0 | tar -c --null -T - | tar -x -C "$work"
-fi
+git archive HEAD convert.bat LICENSE README.md docs patches port port-hy320 tools | tar -x -C "$work"
 TARGET=r36s tools/memtrim/build.sh "$work/port/domekeeper/memtrim.so"
+TARGET=hy320 tools/memtrim/build.sh "$work/port-hy320/domekeeper/memtrim.so"
 rm -f "$out"
-python3 - "$work/port" "$out" <<'PY'
+python3 - "$work" "$out" <<'PY'
 import os, sys, zipfile
 src, out = sys.argv[1:]
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:

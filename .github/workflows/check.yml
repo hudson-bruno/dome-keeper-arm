@@ -24,9 +24,21 @@ jobs:
         run: git ls-files -z '*.sh' | xargs -0 shellcheck -S error -s bash
       - name: Python files
         run: python -m compileall -q tools patches
-      - name: C helpers and the package for PortMaster devices
+      - name: The zip for players
+        run: tools/package.sh build/dome-keeper-port.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dome-keeper-port
+          path: build/dome-keeper-port.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: convert.bat gets its tools and refuses a file that is not the game
+        shell: cmd
         run: |
-          mkdir -p build
-          cc -O2 -o build/ima tools/ima.c -lm
-          cc -O2 -shared -fPIC -o build/halve.so tools/halve.c
-          tools/package.sh build/domekeeper.zip
+          call convert.bat --help || exit /b 1
+          call convert.bat README.md > out.txt 2>&1 && exit /b 1
+          type out.txt
+          findstr /c:"Unknown domekeeper.pck" out.txt
