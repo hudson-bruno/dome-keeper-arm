@@ -1,0 +1,52 @@
+name: Problem
+description: The conversion stops, or the game does not run well on your device
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach game files, converted files, extracted code or pictures of the game. They will be removed.
+        This is an unofficial project, so please do not report port problems to the game's developers.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it go wrong?
+      options:
+        - Converting the game on the PC
+        - Starting the game on the device
+        - While playing
+        - Saves
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and system
+      description: For example R36S with ArkOS 2.0. For a conversion problem, the Linux distribution on the PC.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of this port
+      description: The release, or the commit that you converted with.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you do before it?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The text of `ports/domekeeper/log.txt` (or `log.previous.txt` when you have started the game again since), or what `convert.sh` printed. Read it first and remove anything private.
+      render: text
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Your copy
+      options:
+        - label: I use my own Steam copy of Dome Keeper and converted it myself.
+          required: true

@@ -15,7 +15,7 @@ Usage: patch_pck.py <original.pck> <patched.pck> [--audio DIR] [--half-textures]
 Bring your own game: this repository holds only our own code, resource paths and identifiers. Every game
 file in the output comes from the player's own pack, which is only read.
 """
-import hashlib, json, os, re, struct, sys
+import hashlib, json, os, re, struct, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "../patches")]
@@ -24,6 +24,16 @@ TARGET = None
 if "--hy320" in sys.argv: import hy320 as TARGET
 
 KNOWN = {"43a1a940f5ef6c736ca98723e729ce7a491d291c7e07c584f5d8cd30b214824d": "Dome Keeper v5.0.8.25 (Steam, Windows)"}
+
+def check_setup(path):
+    """Stop with a clear message before the long work when something that the conversion needs is missing."""
+    if not os.path.isfile(path): sys.exit(f"File not found: {path}")
+    if sys.version_info < (3, 14): sys.exit(f"Python 3.14 or newer is needed, this is {sys.version.split()[0]}. See docs/development.md.")
+    ffmpeg = os.environ.get("FFMPEG", "ffmpeg")
+    try: found = subprocess.run([ffmpeg, "-hide_banner", "-encoders"], capture_output=True, text=True).stdout.split()
+    except OSError: sys.exit(f"Cannot run {ffmpeg}. Install ffmpeg, or set FFMPEG to its path.")
+    for name in ("libvorbis", "libwebp"):
+        if name not in found: sys.exit(f"{ffmpeg} was built without {name}. Set FFMPEG to one that has it.")
 
 def check_version(path, force):
     h = hashlib.sha256()
@@ -146,7 +156,7 @@ def half_textures(p):
     with ThreadPoolExecutor(8) as ex: return dict(ex.map(one, todo))
 
 def main():
-    if sys.argv[1] == "--check": check_version(sys.argv[2], False); return
+    if sys.argv[1] == "--check": check_setup(sys.argv[2]); check_version(sys.argv[2], False); return
     src, dst = sys.argv[1:3]
     audio = sys.argv[sys.argv.index("--audio") + 1] if "--audio" in sys.argv else None
     assert os.path.realpath(src) != os.path.realpath(dst)

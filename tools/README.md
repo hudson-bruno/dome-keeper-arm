@@ -19,3 +19,5 @@ not embed game content.
 - `memtrim/`: a small library that gives unused memory back and lets the game draw
   on a second processor core. `build.sh` builds it; with `TARGET=hy320` it adds
   `memtrim/hy320/` and the parts marked `HY320`.
+- `package.sh`: makes the zip for PortMaster devices, without the game.
+- `check_content.sh`: stops when the repository holds a kind of file that does not belong in it.
