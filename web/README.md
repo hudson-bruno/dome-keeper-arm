@@ -1,7 +1,7 @@
 # Web page (prototype)
 
-A page that converts the player's own `domekeeper.pck` in the browser. Nothing is
-uploaded: the page only reads its own files, and the conversion runs on the player's
+A page that converts the player's own `domekeeper.pck` in the browser and gives back a zip
+with the whole port folder for the R36S and other PortMaster devices. Nothing is uploaded: the page only reads its own files, and the conversion runs on the player's
 computer. It is not published anywhere.
 
 It runs the same Python files as `tools/convert.py`, with
@@ -10,17 +10,23 @@ It runs the same Python files as `tools/convert.py`, with
 
 - `main.js`: the page. It starts up to four workers, gives out the sounds and pictures, and
   lets one worker write the finished file.
-- `worker.js`: one worker, with Python and ffmpeg. The two loops over every sound sample are in
+- `worker.js`: one worker, with Python and ffmpeg. The loops over every sound sample are in
   JavaScript, because they are slow in Python.
 - `bridge.py`: replaces what a browser does not have (other programs, processes). The
   rest of `tools/` and `patches/` is used unchanged.
 - `build.py`: puts the page together in `build/site`.
-- `measure.mjs`, `compare.py`: convert a real file in a hidden Chrome or Edge on Windows, and
+- `measure.mjs`, `compare.py`: convert a real file in a hidden Chrome, Edge or Firefox on Windows, and
   compare the result with that of `tools/convert.py`.
 
 ## Try it
 
-Needs Node.js and Python.
+Needs Node.js, Python and Git. The memory library is built once, on Linux or in WSL, with clang and lld:
+
+```
+tools/memtrim/build.sh build/memtrim.so
+```
+
+Then, on any system:
 
 ```
 cd web
@@ -35,30 +41,31 @@ Then open <http://localhost:8000>. Add `?workers=2` to use fewer processor cores
 Dome Keeper v5.0.8.25 (1.25 GB) on a Ryzen 9 7900X3D, 2026-12-28, at low priority and
 limited to the given number of processor cores. One run each.
 
-| | Cores | Time | Most memory, all browser processes |
+| | Cores and workers | Time | Most memory, all browser processes |
 | --- | --- | --- | --- |
 | `tools/convert.py` on Windows | 4 | 104 s | not measured |
-| Chrome | 4 | 97 s | 2.4 GB |
+| Chrome | 4 | 92 s | 2.3 GB |
 | Edge | 4 | 99 s | 2.5 GB |
-| Chrome | 2 | 184 s | 2.1 GB |
+| Firefox (Playwright's build) | 4 | 116 s | 3.4 GB |
+| Chrome | 2 | 182 s | 2.1 GB |
+| Firefox (Playwright's build) | 2 | 215 s | 2.3 GB |
 
-The page downloads about 50 MB, less when the server compresses it. The finished file has 168 MB.
+These are cores of a fast processor; an old laptop takes longer. The page uses four workers with at least 8
+threads and 8 GB of memory, else two. It downloads about 50 MB, less when the server compresses it. The zip has 168 MB.
 
-Compared with the file from `tools/convert.py`, 12555 of 12768 files are identical. The others are:
+Chrome and Firefox make the same game file, byte for byte. Compared with the file from
+`tools/convert.py`, 12548 of 12768 files in it are identical. The others are:
 
 - 143 Ogg sounds, because the ffmpeg version is another one. In the 36 that were checked, the
   length is the same and the distance to the original sound is equal within 0.01 dB.
-- 69 sound effects, because of rounding. In the 35 that were checked, the difference is at least
-  51 dB below the sound.
+- 76 sound effects, because of rounding. The difference is at least 51 dB below the sound.
 - The boot picture, with the same pixels.
 
-The converted file has not been tested on a device.
+The converted game has not been tested on a device.
 
 ## Missing
 
-- The download is only the converted `domekeeper.pck`. The whole port folder needs `memtrim.so`, which
-  `tools/package.sh` builds.
 - The HY320 and the settings of `tools/convert.py`.
-- Tests in Firefox, in Safari and on a computer with little memory.
+- Tests in Safari, in a normal Firefox and on a computer that is really slow or has little memory.
 - Whoever publishes the page also distributes ffmpeg.wasm, which is under the GPL (version 2 or later), and must
   follow its terms.

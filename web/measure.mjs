@@ -1,6 +1,6 @@
-// Converts a real domekeeper.pck in a headless Chrome or Edge, without a window or sound, and measures time and memory (Windows only).
-// Usage: node measure.mjs <domekeeper.pck> [workers] [chrome|msedge] [first processor core]. The result goes to build/site-test-<browser>-<workers>/.
-import { chromium } from "playwright-core";
+// Converts a real domekeeper.pck in a headless Chrome, Edge or Firefox, without a window or sound, and measures time and memory (Windows only).
+// Usage: node measure.mjs <domekeeper.pck> [workers] [chrome|msedge|firefox] [first processor core]. The result goes to build/site-test-<browser>-<workers>/.
+import { chromium, firefox } from "playwright-core";
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -18,9 +18,11 @@ fs.mkdirSync(out, { recursive: true });
 const server = spawn("python", [path.join(import.meta.dirname, "build.py"), "--serve", String(port)], { stdio: ["ignore", "pipe", "inherit"] });
 await new Promise((resolve) => server.stdout.on("data", (d) => String(d).includes("http") && resolve()));
 
-const context = await chromium.launchPersistentContext(profile, { channel, headless: true, acceptDownloads: true, args: ["--mute-audio"] });
+const context = channel === "firefox" ? await firefox.launchPersistentContext(profile, { headless: true, acceptDownloads: true })
+  : await chromium.launchPersistentContext(profile, { channel, headless: true, acceptDownloads: true, args: ["--mute-audio"] });
 // Every half second: private memory and working set of all processes of this browser, in MB.
-const sampler = spawn(...powershell(`$i = 0; while ($true) { if ($i++ % 6 -eq 0) { $ids = @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe' or Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*site-profile-${id}*' } | ForEach-Object ProcessId) }
+const sampler = spawn(...powershell(`$i = 0; while ($true) { if ($i++ % 6 -eq 0) { $all = Get-CimInstance Win32_Process -Filter "Name='chrome.exe' or Name='msedge.exe' or Name='firefox.exe'"
+  $ids = @($all | Where-Object { $_.CommandLine -like '*${path.basename(profile)}*' } | ForEach-Object ProcessId); do { $n = $ids.Count; $ids = @($ids + ($all | Where-Object { $ids -contains $_.ParentProcessId } | ForEach-Object ProcessId) | Sort-Object -Unique) } while ($ids.Count -gt $n) }
   $p = @(Get-Process -Id $ids -ErrorAction SilentlyContinue); "$([int](($p | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB)) $([int](($p | Measure-Object WorkingSet64 -Sum).Sum / 1MB)) $([int](($p | Measure-Object PrivateMemorySize64 -Maximum).Maximum / 1MB))"; Start-Sleep -Milliseconds 500 }`));
 const samples = []; let start = Date.now();
 createInterface({ input: sampler.stdout }).on("line", (l) => samples.push([(Date.now() - start) / 1000, ...l.split(" ").map(Number)]));
@@ -47,7 +49,7 @@ await page.screenshot({ path: path.join(out, "page.png") });
 if (!result.error) {
   await page.evaluate(() => { delete window.showSaveFilePicker; Object.defineProperty(window, "showSaveFilePicker", { value: undefined }); });
   const [download] = await Promise.all([page.waitForEvent("download", { timeout: 0 }), page.click("#save")]);
-  await download.saveAs(path.join(out, "domekeeper.pck"));
+  await download.saveAs(path.join(out, "dome-keeper-r36s.zip"));
 }
 await context.close(); sampler.kill(); server.kill();
 fs.rmSync(profile, { recursive: true, force: true });

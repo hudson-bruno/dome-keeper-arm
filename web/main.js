@@ -1,8 +1,9 @@
 // The page: starts the workers, gives out the work and offers the finished file. Nothing leaves the computer.
-const NAME = "domekeeper.pck";
+const NAME = "dome-keeper-r36s.zip";
 const $ = (id) => document.getElementById(id);
 const settings = new URLSearchParams(location.search);
-const WORKERS = Number(settings.get("workers")) || Math.max(1, Math.min(navigator.hardwareConcurrency || 2, (navigator.deviceMemory ?? 8) < 8 ? 2 : 4));
+// Two need about 2 GB of memory, four up to 3.4 GB. Firefox and Safari do not tell how much memory there is, so the number of processor cores has to do.
+const WORKERS = Number(settings.get("workers")) || (navigator.hardwareConcurrency >= 8 && (navigator.deviceMemory ?? 8) >= 8 ? 4 : 2);
 
 class Helper {
   constructor(game, onlog) {
@@ -25,7 +26,7 @@ class Helper {
 export async function convert(game, { onprogress = () => {}, onlog = () => {} } = {}) {
   const start = performance.now(), seconds = () => (performance.now() - start) / 1000, times = {}, helpers = [];
   const root = await navigator.storage.getDirectory();
-  await root.removeEntry(NAME).catch(() => {}); // an earlier result
+  for (const name of [NAME, NAME + ".part"]) await root.removeEntry(name).catch(() => {}); // an earlier result
   const { quota, usage } = await navigator.storage.estimate();
   if (quota - usage < 500 * 2 ** 20) throw new Error(`The browser may only use ${Math.floor((quota - usage) / 2 ** 20)} MB of the disk. Free some space and try again.`);
   try {
@@ -53,7 +54,7 @@ export async function convert(game, { onprogress = () => {}, onlog = () => {} } 
     times.converted = seconds();
     const memory = await Promise.all(helpers.map((h) => h.ask("memory")));
     for (const h of helpers.splice(1)) h.stop(); // gives their memory back
-    onprogress("Writing the new file", 1);
+    onprogress("Writing the port folder", 1);
     await first.ask("finish", { sounds: results.sound, textures: results.texture, name: NAME });
     times.finished = seconds();
     memory.push(await first.ask("memory"));
@@ -85,7 +86,7 @@ async function run(game) {
       onprogress(text, part) { $("status").textContent = text; $("bar").value = part; },
       onlog(text) { $("log").textContent += text + "\n"; },
     });
-    $("status").textContent = `Done in ${Math.round(report.times.finished)} seconds. The new file has ${Math.round(file.size / 2 ** 20)} MB.`;
+    $("status").textContent = `Done in ${Math.round(report.times.finished)} seconds. The download has ${Math.round(file.size / 2 ** 20)} MB.`;
     $("log").textContent += JSON.stringify(report, null, 1) + "\n";
     $("save").onclick = () => save(file);
     show("done");

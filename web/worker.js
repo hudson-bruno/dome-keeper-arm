@@ -21,21 +21,11 @@ const STEPS = Int32Array.of(7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25,
   4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767);
 const NEXT = [-1, -1, -1, -1, 2, 4, 6, 8];
 
-// The same as resample in tools/ima.py, a windowed sinc filter, but the weights are made only once for each of the few places between two samples that occur.
-function resample(x, rate, newRate, count) {
-  let a = rate, b = newRate;
-  while (b) [a, b] = [b, a % b];
-  const up = newRate / a, down = rate / a, step = rate / newRate, cut = step > 1 ? 0.95 / step : 1, half = Math.ceil(16 * Math.max(step, 1)), taps = 2 * half;
-  const weights = new Float64Array(up * taps), out = new Float64Array(count);
-  if (step === 1) { out.set(x.subarray(0, count)); return out; }
-  for (let phase = 0; phase < up; phase++) {
-    let total = 0;
-    for (let i = 0; i < taps; i++) {
-      const d = phase / up - (i + 1 - half), r = Math.PI * d * cut;
-      total += weights[phase * taps + i] = (Math.abs(r) < 1e-9 ? 1 : Math.sin(r) / r) * (0.5 + 0.5 * Math.cos((Math.PI * d) / half));
-    }
-    for (let i = 0; i < taps; i++) weights[phase * taps + i] /= total;
-  }
+// The same as resample in tools/ima.py. The filter has one row of weights for each place between two samples that occurs; bridge.py makes it, because
+// Math.sin gives slightly different values in each browser.
+function resample(x, rate, newRate, count, up, weights) {
+  const out = new Float64Array(count), down = (rate * up) / newRate, taps = weights.length / up, half = taps / 2;
+  if (rate === newRate) { out.set(x.subarray(0, count)); return out; }
   for (let n = 0; n < count; n++) {
     const at = n * down, first = Math.floor(at / up) + 1 - half, w = (at % up) * taps;
     let y = 0;
@@ -46,11 +36,11 @@ function resample(x, rate, newRate, count) {
 }
 
 // The same as convert in tools/ima.py: the sound of a Godot AudioStreamWAV -> mono at the new rate, 4 bits a sample, after an empty header.
-function adpcm(data, wide, channels, rate, newRate, count) {
+function adpcm(data, wide, channels, rate, newRate, count, up, weights) {
   const bytes = data.slice(), all = wide ? new Int16Array(bytes.buffer, 0, bytes.length >> 1) : new Int8Array(bytes.buffer);
   const x = new Float64Array(Math.floor(all.length / channels));
   for (let i = 0, o = 0; i < x.length; i++) { let sum = 0; for (let c = 0; c < channels; c++) sum += all[o++]; x[i] = (sum * (wide ? 1 : 256)) / channels; }
-  const pcm = resample(x, rate, newRate, count), out = new Uint8Array(4 + ((count + 1) >> 1));
+  const pcm = resample(x, rate, newRate, count, up, weights), out = new Uint8Array(4 + ((count + 1) >> 1));
   let index = 0, last = 0;
   for (let i = 0; i < count + (count & 1); i++) {
     const step = STEPS[index];
@@ -75,8 +65,8 @@ function mount(folder, blobs) {
   py.FS.mount(py.FS.filesystems.WORKERFS, { blobs }, folder);
 }
 
-// A file that Python writes, but whose bytes go straight to the browser's storage on disk.
-async function openOutput(path, name) {
+// A file of Python's whose bytes are not in memory but in the browser's storage on disk.
+async function openStored(path, name) {
   const root = await navigator.storage.getDirectory();
   const handle = await (await root.getFileHandle(name, { create: true })).createSyncAccessHandle();
   handle.truncate(0);
@@ -91,8 +81,9 @@ async function openOutput(path, name) {
       node.usedBytes = Math.max(node.usedBytes, position + length);
       return length;
     },
+    read: (stream, buffer, offset, length, position) => handle.read(buffer.subarray(offset, offset + length), { at: position }),
   };
-  return handle;
+  return { close() { handle.flush(); handle.close(); }, remove: () => root.removeEntry(name) };
 }
 
 const COMMANDS = {
@@ -105,6 +96,7 @@ const COMMANDS = {
     py.setStdout({ batched: (text) => postMessage({ log: text }) });
     py.registerJsModule("port_js", { ffmpeg, adpcm });
     py.unpackArchive(await (await fetch(new URL("./converter.zip", import.meta.url))).arrayBuffer(), "zip", { extractDir: "/converter" });
+    py.FS.writeFile("/converter/port.zip", new Uint8Array(await (await fetch(new URL("./port.zip", import.meta.url))).arrayBuffer()));
     mount("/game", [{ name: "domekeeper.pck", data: game }]);
     py.FS.writeFile("/converter/bridge.py", await (await fetch(new URL("./bridge.py", import.meta.url))).text());
     py.runPython("import sys; sys.path.insert(0, '/converter')");
@@ -120,8 +112,9 @@ const COMMANDS = {
   async finish({ sounds, textures, name }) {
     mount("/audio", sounds);
     mount("/textures", textures);
-    const handle = await openOutput("/out/domekeeper.pck", name);
-    try { bridge.finish(); } finally { handle.flush(); handle.close(); }
+    const pack = await openStored("/out/domekeeper.pck", name + ".part"), zip = await openStored("/out/port.zip", name);
+    try { bridge.finish(); } finally { pack.close(); zip.close(); }
+    await pack.remove();
   },
   memory: () => Math.round(py._module.HEAP8.length / 2 ** 20),
 };
