@@ -1,8 +1,9 @@
 # Web page (prototype)
 
 A page that converts the player's own `domekeeper.pck` in the browser and gives back a zip
-with the whole port folder for the R36S and other PortMaster devices. Nothing is uploaded: the page only reads its own files, and the conversion runs on the player's
-computer. It is not published anywhere.
+with the whole port folder for the R36S and other PortMaster devices. Nothing is uploaded:
+the page only reads its own files, and the conversion runs on the player's computer. It is
+not published yet.
 
 It runs the same Python files as `tools/convert.py`, with
 [Pyodide](https://pyodide.org) (Python for the browser) and
@@ -15,6 +16,7 @@ It runs the same Python files as `tools/convert.py`, with
 - `bridge.py`: replaces what a browser does not have (other programs, processes). The
   rest of `tools/` and `patches/` is used unchanged.
 - `build.py`: puts the page together in `build/site`.
+- `smoke.mjs`: opens the finished page without the game and checks that it loads and refuses other files.
 - `measure.mjs`, `compare.py`: convert a real file in a hidden Chrome, Edge or Firefox on Windows, and
   compare the result with that of `tools/convert.py`.
 
@@ -67,5 +69,17 @@ The converted game has not been tested on a device.
 
 - The HY320 and the settings of `tools/convert.py`.
 - Tests in Safari, in a normal Firefox and on a computer that is really slow or has little memory.
-- Whoever publishes the page also distributes ffmpeg.wasm, which is under the GPL (version 2 or later), and must
-  follow its terms.
+
+## Publishing
+
+The workflow [Web page](../.github/workflows/pages.yml) puts the page on GitHub Pages. It only runs by hand, and does
+nothing while the repository is private.
+
+1. Make the repository public.
+2. Under Settings, Pages, choose "GitHub Actions" as the source.
+3. Under Actions, Web page, choose "Run workflow". Do the same after a change that players should get.
+
+The page distributes other people's programs, so it has to follow their licences. `licenses.html` names them. ffmpeg.wasm
+is under the GPL, version 2 or later: `build.py --sources` puts its complete source code, about 95 MB, and the licence next
+to the page. For a new version of ffmpeg.wasm, change `package.json` and `FFMPEG_WASM` in `build.py` together. For a
+new version of Pyodide, also change the links in `licenses.html`.

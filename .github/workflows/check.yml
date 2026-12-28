@@ -31,6 +31,21 @@ jobs:
           name: dome-keeper-port
           path: build/dome-keeper-port.zip
 
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: sudo apt-get update && sudo apt-get install -y clang lld
+      - run: mkdir -p build && tools/memtrim/build.sh build/memtrim.so
+      - run: npm ci
+        working-directory: web
+      - run: python web/build.py
+      - name: The web page loads and refuses a file that is not the game
+        run: node web/smoke.mjs
+
   windows:
     runs-on: windows-latest
     steps:
