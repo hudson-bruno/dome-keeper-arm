@@ -2,7 +2,7 @@
 Godot 4.3 forgets what it learned about a script as soon as nothing refers to it, and works it out again for the next script that mentions it: more than
 three times per file during this game's start. A small script of ours in front of three of the game's autoloads names all scripts of that stage, so each
 is worked out once. It has to be stage by stage: a script can only be prepared when the autoloads that it relies on are there.
-The scripts of keeper4 are left out: named there, they refer to each other in a circle and 7 MB of what was learned about them would never be freed.
+Most scripts of keeper4 are left out: named there, they refer to each other in a circle and 7 MB of what was learned about them would never be freed.
 start_files.json holds paths only: the scripts of each stage, and the pictures and fonts that are read before the title. The sounds are not among them: what is
 read first is also the first to be swapped out, and compressed swap (zram) gains nothing from sounds, which hardly get smaller."""
 import json, os, re, struct

@@ -24,6 +24,10 @@ jobs:
         run: git ls-files -z '*.sh' | xargs -0 shellcheck -S error -s bash
       - name: Python files
         run: python -m compileall -q tools patches
+      - name: Our scripts for the HY320, which are partly made from the common ones
+        run: |
+          cd tools
+          python -c "import hy320; [hy320.stub(n) for n in {*hy320.AUTOLOADS, *hy320.LISTEN, 'PortNodes', 'PortTreeMenu'}]"
       - name: The zip for players
         run: tools/package.sh build/dome-keeper-port.zip
       - uses: actions/upload-artifact@v4
