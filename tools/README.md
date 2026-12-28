@@ -11,6 +11,8 @@ not embed game content.
   `half_textures.json`: smaller textures.
 - `effects.py`: finds every effect in the player's copy that needs a shader, for the
   preparation at the first start (`stubs/PortEffects.gd`).
+- `fast_start.py`, `start_files.json`: a shorter way to the title (`stubs/PortEarly.gd`,
+  `stubs/PortTitle.gd`).
 - `bake_shaders.py`, `fast_shaders.py`, `gdres.py`, `pck.py`: shaders and file formats.
 - `hy320.py`: what the converter does differently with `TARGET=hy320`. The scripts for that
   target are in `stubs/hy320/`. A file there is used instead of the one with the same name

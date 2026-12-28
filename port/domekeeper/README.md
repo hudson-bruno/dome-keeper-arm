@@ -14,6 +14,8 @@ Bring your own game: this folder holds no game files. You need Dome Keeper v5.0.
 - `memtrim.so` (source in `tools/memtrim`) gives unused memory back while the game runs. An empty file named `no-memtrim` here turns it off.
 - The game draws on a second processor core, which makes busy scenes much faster. An empty file named `no-second-core` here turns that off.
 - In a level the engine's program code stays in memory, so that a menu does not wait for the card. An empty file named `no-keep-code` here turns that off.
+- The title is there about 58 seconds after the start from the menu (70 before; measured on an R36S on 2026-12-28). Most of that time one processor core
+  prepares the game's scripts. The converter shortens it by default; `FAST_START=0` leaves the start as it was.
 - The first start takes about three minutes longer and shows "Preparing effects": the graphics driver prepares every effect of the game, so that
   the game does not stop for a second when one appears for the first time. This happens once; if it is interrupted, the next start goes on from
   there. The result is kept in `conf/godot/app_userdata/Dome Keeper/shader_cache`. Leave that folder in place when you update the port.

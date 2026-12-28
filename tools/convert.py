@@ -14,6 +14,7 @@ Settings, as environment variables:
 TARGET=hy320 makes the file for the HY320 projector (see port-hy320/README.md); without it, for the R36S and other PortMaster devices.
 HALF_TEXTURES=0 keeps full-size textures, FREE_MAPS=0 keeps the maps as they are,
 EFFECTS=0 leaves out the preparation of all effects at the first start (about 3 minutes, then the game no longer stops for them),
+FAST_START=0 leaves the game's start as it is, which takes longer (already so with TARGET=hy320, where it is not tested yet),
 LIGHT_FOG=0 keeps the game's own way to draw fog, LEAN=0 leaves the monsters' and the map maker's scripts as they are,
 SCREEN_4X3=0 keeps the boot picture for wide screens (already so with TARGET=hy320),
 LATIN_ONLY=0 keeps the Chinese, Japanese and Korean fonts (37 MB more memory), DIAGNOSTIC=1 prints memory use.
@@ -68,6 +69,7 @@ def main():
     if on("LEAN"): options += ["--lean-monsters", "--near-borders"]
     if on("LIGHT_FOG") and not hy320: options.append("--lighter-fog")
     if on("EFFECTS"): options.append("--prepare-effects")
+    if on("FAST_START", "0" if hy320 else "1"): options.append("--fast-start")
     if on("HALF_TEXTURES"): options.append("--half-textures")
     if on("FREE_MAPS"): options.append("--free-maps")
     if on("LATIN_ONLY"): options.append("--latin-only")

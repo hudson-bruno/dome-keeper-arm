@@ -23,6 +23,10 @@ def stub(name):
     own = os.path.join(STUBS, "hy320", name + ".gd")
     if os.path.exists(own): return open(own, "rb").read()
     text = open(os.path.join(STUBS, name + ".gd"), encoding="utf-8", newline="").read()
+    if name == "PortFit": # its picture is 16:9, which never reaches above the painted sky
+        lines = [l for l in text.split("\n") if "is ParallaxBG" in l]
+        if len(lines) != 1: raise SystemExit(f"{name}: not one line about the sky")
+        text = swap(text, lines[0] + "\n", "", name)
     if name in LISTEN:
         lines = [l for l in text.split("\n") if "get_tree().node_added.connect(" in l and "LandingStage" not in l] # that one is a class of the game
         if len(lines) != 1 or not lines[0].endswith(")"): raise SystemExit(f"{name}: not one line that listens to new nodes")
