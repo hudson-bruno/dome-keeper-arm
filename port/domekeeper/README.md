@@ -30,7 +30,7 @@ buttons are swapped (A with B, X with Y). The game's key bindings menu can chang
 |--|--|--|--|--|
 | Left stick or D-pad | Move and dig | | Aim | Choose |
 | A | Pick up | | | Confirm |
-| B | Drop | Leave | | Back |
+| B | Drop | Leave | Leave | Back |
 | X / Y | Gadget 1 / gadget 2 | | Dome ability 1 / 2 | |
 | L1 | Pick up | Go to the weapon | Weapon's special action | Previous options tab |
 | R1 | Drop | Open the upgrades | Fire | Next options tab |
@@ -39,6 +39,7 @@ buttons are swapped (A with B, X with Y). The game's key bindings menu can chang
 | Select + Start | Close the game | Close the game | Close the game | Close the game |
 
 The mine column is for the Engineer. Other keepers use the same buttons for their own tools; the key bindings menu lists them.
+Not every weapon has a special action.
 
 ## Logs
 
