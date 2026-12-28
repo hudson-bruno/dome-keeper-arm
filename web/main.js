@@ -100,7 +100,7 @@ async function run(game) {
   const wake = await navigator.wakeLock?.request("screen").catch(() => null);
   try {
     const { file, report } = await convert(game, {
-      onprogress(text, part) { $("status").textContent = text; $("bar").value = part; },
+      onprogress(text, part) { $("status").textContent = text; $("bar").value = part; $("percent").textContent = `${Math.round(part * 100)}%`; },
       onlog(text) { $("log").textContent += text + "\n"; },
     });
     $("status").textContent = `Done in ${Math.round(report.times.finished)} seconds. The download has ${Math.round(file.size / 2 ** 20)} MB.`;
