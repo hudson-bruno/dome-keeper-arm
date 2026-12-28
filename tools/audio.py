@@ -3,14 +3,15 @@
 Usage: audio.py <original.pck> <outdir> low|tiny [--rate 22050]
   low   mono at --rate; WAV samples become IMA ADPCM, Ogg Vorbis is re-encoded with ffmpeg (quality 0)
   tiny  THROWAWAY EXPERIMENT: 0.25 s of silence everywhere, the lower bound for any audio saving
-Needs: build/ima (built from ima.c) and ffmpeg (set FFMPEG to override the command).
+Needs: numpy and ffmpeg (set FFMPEG to override the command).
 """
 import hashlib, os, struct, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from pck import Pck
 from gdres import Res
-IMA = os.path.join(HERE, "..", "build", "ima"); FF = os.environ.get("FFMPEG", "ffmpeg")
+import ima
+FF = os.environ.get("FFMPEG", "ffmpeg")
 CRC = []
 for i in range(256):
     r = i << 24
@@ -68,7 +69,7 @@ def sample(d, mode, rate):
     frames = len(data) // (ch * (2 if fmt else 1)); orate = min(ir, rate); k = orate / ir
     n = max(2, round(frames * k))
     if mode == "tiny": n = orate // 4; data = b"\0" * 64
-    out = run([IMA, str(fmt), str(ch), str(ir), str(orate), str(n)], data); r.set(0, "data", 31, out)
+    out = ima.convert(data, fmt == 1, ch, ir, orate, n); r.set(0, "data", 31, out)
     r.set(0, "format", 3, 2); r.set(0, "mix_rate", 3, orate); r.set(0, "stereo", 2, 0)
     if g("loop_mode"):
         lb, le = (0, n) if mode == "tiny" else (min(round(g("loop_begin") * k), n - 2), min(round(g("loop_end") * k), n))
@@ -103,7 +104,7 @@ def main():
     os.makedirs(out, exist_ok=True); p = Pck(src); sil = b"\0" * (rate // 4 * 2); tiny = tmp3 = None
     if mode == "tiny": tiny = encode(sil, rate, VORBIS); tmp3 = encode(sil, rate, ["-c:a", "libmp3lame", "-b:a", "24k", "-f", "mp3"])
     ks = sorted((k for k in p.files if k.endswith((".sample", ".oggvorbisstr", ".mp3str"))), key=lambda k: -p.files[k][1])
-    with ProcessPoolExecutor(12) as ex: res = list(ex.map(one, [(src, k, out, mode, rate, tiny, tmp3) for k in ks]))
+    with ProcessPoolExecutor(min(os.process_cpu_count() or 4, 61)) as ex: res = list(ex.map(one, [(src, k, out, mode, rate, tiny, tmp3) for k in ks]))
     for k, _, _, e in res:
         if e: print("FAILED", k, e)
     for x in (".sample", ".oggvorbisstr", ".mp3str"): print(f"{mode} {x}: {sum(k.endswith(x) for k in ks)} files, {sum(p.files[k][1] for k in ks if k.endswith(x)) / 1048576:.1f} -> {sum(r[2] for r in res if r[0].endswith(x)) / 1048576:.1f} MB")

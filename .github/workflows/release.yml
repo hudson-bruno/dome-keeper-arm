@@ -1,0 +1,21 @@
+name: Release
+
+# A version tag makes a draft release with the zip for players. The owner reads it and publishes it by hand.
+# Runs without the game: nothing here may need, download or upload a game file.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang lld
+      - run: tools/package.sh "build/dome-keeper-port-$GITHUB_REF_NAME.zip"
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes "build/dome-keeper-port-$GITHUB_REF_NAME.zip"
+        env:
+          GH_TOKEN: ${{ github.token }}

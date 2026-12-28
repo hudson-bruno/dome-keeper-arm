@@ -2,7 +2,7 @@
 
 Bring your own game: this folder holds no game files. You need Dome Keeper v5.0.8.25 from
 [Steam](https://store.steampowered.com/app/1637320/Dome_Keeper/). Convert your own `domekeeper.pck` on a PC with
-`tools/convert.sh` and copy the result to `gamedata/domekeeper.pck`.
+`convert.bat` (Linux: `tools/convert.sh`); the result belongs in `gamedata/domekeeper.pck`.
 
 - Runs on PortMaster's `godot_4.3` and `weston_pkg_0.2` runtimes. Without Wi-Fi, copy both files into `runtimes/`.
 - Online play, leaderboards, Steam features and DLC are not available. The missing services are replaced by small
@@ -45,7 +45,8 @@ Not every weapon has a special action.
 
 Each start writes `log.txt` here (the one before is kept as `log.previous.txt`) with the game's output, the GPU name and
 the console's free memory every 5 seconds. More detailed diagnostics are off by default. To turn them on, convert the game
-again with `DIAGNOSTIC=1` in front of the command (`DIAGNOSTIC=1 tools/convert.sh ...`): the log then also shows the
+again with `DIAGNOSTIC=1`. On Windows, type `set DIAGNOSTIC=1` and then `convert.bat` in a command window; on Linux,
+`DIAGNOSTIC=1 tools/convert.sh ...`. The log then also shows the
 engine's own memory use and the frame rate every 5 seconds.
 
 ## Licence and ownership

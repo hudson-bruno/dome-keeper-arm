@@ -29,6 +29,8 @@ def check_setup(path):
     """Stop with a clear message before the long work when something that the conversion needs is missing."""
     if not os.path.isfile(path): sys.exit(f"File not found: {path}")
     if sys.version_info < (3, 14): sys.exit(f"Python 3.14 or newer is needed, this is {sys.version.split()[0]}. See docs/development.md.")
+    try: import numpy
+    except ImportError: sys.exit("The Python package numpy is needed. See docs/development.md.")
     ffmpeg = os.environ.get("FFMPEG", "ffmpeg")
     try: found = subprocess.run([ffmpeg, "-hide_banner", "-encoders"], capture_output=True, text=True).stdout.split()
     except OSError: sys.exit(f"Cannot run {ffmpeg}. Install ffmpeg, or set FFMPEG to its path.")
@@ -148,11 +150,11 @@ def patch_project(data, autoloads, flush=False):
     return r + data[o:]
 
 def half_textures(p):
-    import ctypes, ctex
-    lib = ctypes.CDLL(os.path.join(HERE, "../build/halve.so")); todo = json.load(open(os.path.join(HERE, "half_textures.json")))
+    import ctex
+    todo = json.load(open(os.path.join(HERE, "half_textures.json")))
     def one(k):
         c = re.search(rb'path="(res://[^"]+\.ctex)"', p.read(k + ".import"))[1].decode()
-        return c, ctex.halve(p.read(c), *todo[k], lib)
+        return c, ctex.halve(p.read(c), *todo[k])
     with ThreadPoolExecutor(8) as ex: return dict(ex.map(one, todo))
 
 def main():

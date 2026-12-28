@@ -5,8 +5,13 @@ been tested. Scripts must run there: use `pacman` package names in instructions 
 not assume `apt`.
 
 ```
-sudo pacman -S --needed python gcc ffmpeg clang lld git
+sudo pacman -S --needed python python-numpy ffmpeg clang lld git
 ```
+
+On Windows, `convert.bat` fetches a fixed version of uv, and that the versions of Python, numpy
+and ffmpeg named in `tools/convert.py`. The same works on Linux without the first three
+packages: `uv run tools/convert.py`. Only `tools/package.sh` and `tools/memtrim/build.sh`
+need Linux; players get their result in the release zip.
 
 Another Linux should work when it has these packages. Many still have an older Python;
 the converter checks this first and says so.
@@ -14,13 +19,14 @@ the converter checks this first and says so.
 | Package | Needed for |
 | --- | --- |
 | `python` 3.14 or newer | The converter (zstd is in its standard library) |
-| `gcc` | Two small helpers that the converter builds in `build/` |
+| `python-numpy` | Sound effects and textures |
 | `ffmpeg` with libvorbis and libwebp | Sound and pictures; set `FFMPEG` to use another one |
 | `clang`, `lld` | `tools/memtrim/build.sh`, which builds for ARM64 without device headers |
-| `git` | Getting the project. `tools/package.sh` packs only committed files when there is a git folder |
+| `git` | Getting the project, and `tools/package.sh`, which packs only committed files |
 
 The same game file, settings and ffmpeg version give the same output, byte for
-byte. Another ffmpeg version may encode the sound differently.
+byte. Another ffmpeg version may encode the sound differently, and another maths library may
+round a few samples of the sound effects differently by one step.
 
 ## Two targets, one converter
 
