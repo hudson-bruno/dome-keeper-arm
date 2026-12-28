@@ -17,7 +17,7 @@ the converter checks this first and says so.
 | `gcc` | Two small helpers that the converter builds in `build/` |
 | `ffmpeg` with libvorbis and libwebp | Sound and pictures; set `FFMPEG` to use another one |
 | `clang`, `lld` | `tools/memtrim/build.sh`, which builds for ARM64 without device headers |
-| `git` | `tools/package.sh`, which packs only committed files |
+| `git` | Getting the project. `tools/package.sh` packs only committed files when there is a git folder |
 
 The same game file, settings and ffmpeg version give the same output, byte for
 byte. Another ffmpeg version may encode the sound differently.
