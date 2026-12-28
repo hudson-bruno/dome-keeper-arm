@@ -21,6 +21,28 @@ Bring your own game: this folder holds no game files. You need Dome Keeper v5.0.
 - Saves are in `conf/`. A copy of the last good one is in `save-copy/`; the start script puts it back only when the current one is empty or damaged.
 - Select + Start closes the game.
 
+## Controls
+
+These are the game's default buttons, named as its own prompts show them. On some consoles the letters printed on the
+buttons are swapped (A with B, X with Y). The game's key bindings menu can change them.
+
+| Button | In the mine | At the dome's controls | In a battle | In menus |
+|--|--|--|--|--|
+| Left stick or D-pad | Move and dig | | Aim | Choose |
+| A | Pick up | | | Confirm |
+| B | Drop | Leave | Leave | Back |
+| X / Y | Gadget 1 / gadget 2 | | Dome ability 1 / 2 | |
+| L1 | Pick up | Go to the weapon | Weapon's special action | Previous options tab |
+| R1 | Drop | Open the upgrades | Fire | Next options tab |
+| L2 / R2 | | | Weapon's special action / fire | Scroll |
+| Start | Menu | Menu | Menu | |
+| Select + Start | Close the game | Close the game | Close the game | Close the game |
+
+The mine column is for the Engineer. Other keepers use the same buttons for their own tools; the key bindings menu lists them.
+Not every weapon has a special action.
+
+## Logs
+
 Each start writes `log.txt` here (the one before is kept as `log.previous.txt`) with the game's output, the GPU name and
 the console's free memory every 5 seconds. More detailed diagnostics are off by default. To turn them on, convert the game
 again with `DIAGNOSTIC=1` in front of the command (`DIAGNOSTIC=1 tools/convert.sh ...`): the log then also shows the

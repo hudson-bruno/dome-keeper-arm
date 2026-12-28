@@ -11,7 +11,7 @@ if [ -e .git ]; then
   git archive HEAD port | tar -x -C "$work" # only what is committed
 else # downloaded without git: only the kinds of files that we have there
   find port \( -name conf -o -name save-copy -o -name runtimes \) -prune -o -type f \( -name '*.sh' -o -name '*.md' -o -name port.json \
-    -o -name LICENSE.txt -o -name PUT_CONVERTED_PCK_HERE.txt \) -print0 | tar -c --null -T - | tar -x -C "$work"
+    -o -name gameinfo.xml -o -name LICENSE.txt -o -name PUT_CONVERTED_PCK_HERE.txt \) -print0 | tar -c --null -T - | tar -x -C "$work"
 fi
 TARGET=r36s tools/memtrim/build.sh "$work/port/domekeeper/memtrim.so"
 rm -f "$out"
