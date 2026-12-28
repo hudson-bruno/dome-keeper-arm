@@ -29,61 +29,41 @@ See [docs/targets.md](docs/targets.md) for what is known about each device.
 - Sound is mono at 22 kHz and the largest textures have half their size, to fit into
   1 GB of memory.
 - Chinese, Japanese and Korean are left out by default, see `LATIN_ONLY` in
-  [tools/convert.sh](tools/convert.sh).
+  [tools/convert.py](tools/convert.py).
 
 ## Bring your own game
 
 This repository contains no game files: no art, audio, text, levels or game code,
 original or modified. You need:
 
-- Dome Keeper v5.0.8.25 from Steam. The converter stops on any other version.
-- Linux on a PC (Arch Linux in WSL works) with the packages in
-  [docs/development.md](docs/development.md).
+- Dome Keeper v5.0.8.25 from Steam, the Windows version. The converter stops on any other version.
+- Windows 10 or 11 on a 64-bit PC, with about 2 GB of free space. Linux works too, see below.
 - A device with PortMaster, or an HY320.
 
-The converter knows the file of the Windows version, `domekeeper.pck`. On Windows it is
-usually in this folder:
+For the R36S and other PortMaster devices:
 
-```
-C:\Program Files (x86)\Steam\steamapps\common\Dome Keeper
-```
+1. Download `dome-keeper-port-….zip` from the [releases](../../releases) and unpack it.
+   GitHub's own "Download ZIP" button and "Source code" files lack a part that the device
+   needs.
+2. Double-click `convert.bat`. It finds the game in your Steam library; if it does not, drop
+   your `domekeeper.pck` on it. The game is only read, never changed. The first time it
+   downloads about 100 MB of free tools ([uv](https://github.com/astral-sh/uv), Python, numpy
+   and ffmpeg); you install nothing yourself. The conversion took 33 seconds on the owner's
+   PC. The folder `build` can be deleted afterwards; with it, the next conversion is faster.
 
-For the HY320, follow [port-hy320/README.md](port-hy320/README.md). For the R36S and
-other PortMaster devices:
-
-1. Get this project and enter its folder:
-
-   ```
-   git clone https://github.com/hudson-bruno/dome-keeper-port
-   cd dome-keeper-port
-   ```
-
-2. Convert your own file. It is only read, never changed. In WSL, with the usual Steam
-   folder:
-
-   ```
-   mkdir -p build
-   tools/convert.sh "/mnt/c/Program Files (x86)/Steam/steamapps/common/Dome Keeper/domekeeper.pck" build/domekeeper.pck
-   ```
-
-   This took about a minute and a half on the owner's PC and leaves about 250 MB in
-   `build/`. The folder `build/domekeeper.pck.audio` can be deleted afterwards; with it,
-   the next conversion is faster.
-
-3. Make the port folder, with our memory library built for the device:
-
-   ```
-   tools/package.sh build/domekeeper.zip
-   ```
-
-4. Unpack `build/domekeeper.zip` into the device's `ports` folder (`/roms/ports` on
+   Windows may warn about `convert.bat` because it comes from the internet. It is a short text
+   file that you can read first.
+3. Copy everything inside the folder `port` into the device's `ports` folder (`/roms/ports` on
    ArkOS), so that `Dome Keeper.sh` and the folder `domekeeper` are in it.
-5. Copy `build/domekeeper.pck` into `ports/domekeeper/gamedata/`.
-6. PortMaster downloads the two runtimes that the port needs, Godot and Westonpack, at the
+4. PortMaster downloads the two runtimes that the port needs, Godot and Westonpack, at the
    first start. A device without Wi-Fi needs them copied by hand, see
    [port/domekeeper/README.md](port/domekeeper/README.md).
-7. Start Dome Keeper from the ports menu. Settings and limits are in
+5. Start Dome Keeper from the ports menu. Settings and limits are in
    [port/domekeeper/README.md](port/domekeeper/README.md).
+
+On Linux, install the packages in [docs/development.md](docs/development.md) and run
+`tools/convert.sh "/path/to/Dome Keeper/domekeeper.pck"` in step 2. For the HY320, follow
+[port-hy320/README.md](port-hy320/README.md).
 
 To update the port, get the new version and do the same again. Your saves are in `ports/domekeeper/conf/`, so
 do not delete that folder.
@@ -96,8 +76,10 @@ Do not share or upload it.
 | What you see | What to do |
 | --- | --- |
 | `Unknown domekeeper.pck` | Another version of the game, or a damaged file. Let Steam verify the files. If Steam has a newer version, open an issue with the checksum from the message |
-| `Python 3.14 or newer is needed` | See [docs/development.md](docs/development.md) |
-| `Converted game not found` on the device | Step 5 is missing: the file must be `ports/domekeeper/gamedata/domekeeper.pck` |
+| `Python 3.14 or newer is needed`, on Linux | See [docs/development.md](docs/development.md) |
+| `The download failed` | `convert.bat` needs the internet the first time. Try again |
+| `Dome Keeper was not found in your Steam libraries` | Drop `domekeeper.pck` from the game's folder on `convert.bat` |
+| `Converted game not found` on the device | The conversion is missing or its file was not copied. It must be `ports/domekeeper/gamedata/domekeeper.pck` |
 | `This port requires the latest PortMaster` | Update PortMaster. Without Wi-Fi, see the runtimes in the [port's README](port/domekeeper/README.md) |
 | "Preparing effects" at the first start | This is normal. If it is interrupted, the next start goes on from there |
 | Anything else | [Open an issue](../../issues/new/choose) with the text of `ports/domekeeper/log.txt` |

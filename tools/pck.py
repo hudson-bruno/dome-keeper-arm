@@ -1,8 +1,8 @@
 """Minimal reader for unencrypted Godot 4 PCK format 2."""
-import os, struct
+import os, struct, threading
 class Pck:
     def __init__(self, path):
-        self.f = open(path, "rb")
+        self.f = open(path, "rb"); self.lock = threading.Lock()
         h = self.f.read(20)
         assert h[:4] == b"GDPC"
         self.version = struct.unpack("<4I", h[4:])
@@ -19,4 +19,5 @@ class Pck:
             self.files[p] = (off, size, md5, fl)
     def read(self, p):
         off, size, _, _ = self.files[p]
-        return os.pread(self.f.fileno(), size, self.base + off)  # safe with threads
+        if hasattr(os, "pread"): return os.pread(self.f.fileno(), size, self.base + off)  # safe with threads
+        with self.lock: self.f.seek(self.base + off); return self.f.read(size)  # Windows has no pread

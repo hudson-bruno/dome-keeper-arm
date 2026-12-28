@@ -21,5 +21,6 @@
   port worse.
 - In `docs/targets.md`, mark whether a fact was measured on the real device or
   comes from a published source.
-- Build directly in the existing Arch Linux WSL distribution, not in Ubuntu. See
-  `docs/development.md`.
+- Players convert on Windows without WSL or a compiler, so the converter must run
+  there and on Linux alike. Build everything else directly in the existing Arch Linux
+  WSL distribution, not in Ubuntu. See `docs/development.md`.
