@@ -42,7 +42,10 @@ original or modified. You need:
   work but is not tested. Linux works too, see below.
 - A device with PortMaster, or an HY320.
 
-For the R36S and other PortMaster devices:
+For the R36S and other PortMaster devices there are two ways. The
+[converter page](https://hudson-bruno.github.io/dome-keeper-port/) works in Chrome, Edge or
+Firefox on a computer, with nothing to install, and does not upload your game. After it, go on
+with step 4. If it does not work for you, use the download:
 
 1. Download `dome-keeper-port-….zip` from the [releases](../../releases) and unpack it.
    GitHub's own "Download ZIP" button and "Source code" files lack a part that the device
@@ -97,7 +100,7 @@ Please do not ask the game's developers for help with this port.
 | `patches/` | Edit instructions that the converter applies to your copy, without game code |
 | `port/` | The start script and the port folder for PortMaster |
 | `port-hy320/` | The start script, menu entry and instructions for the HY320 |
-| `web/` | A prototype of a web page that converts the game in the browser |
+| `web/` | The [web page](https://hudson-bruno.github.io/dome-keeper-port/) that converts the game in the browser |
 | `tools/` | The converter, our own scripts that it adds to the game (`stubs/`) and the source of the memory library (`memtrim/`) |
 
 When working on the converter, keep local copies in `game/` and generated files
