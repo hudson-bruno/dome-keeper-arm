@@ -47,16 +47,17 @@ limited to the given number of processor cores. One run each.
 | --- | --- | --- | --- |
 | `tools/convert.py` on Windows | 4 | 104 s | not measured |
 | Chrome | 4 | 92 s | 2.3 GB |
+| Chrome, with `--fast-start` | 4 | 102 s | 2.6 GB |
 | Edge | 4 | 99 s | 2.5 GB |
 | Firefox (Playwright's build) | 4 | 116 s | 3.4 GB |
 | Chrome | 2 | 182 s | 2.1 GB |
 | Firefox (Playwright's build) | 2 | 215 s | 2.3 GB |
 
-These are cores of a fast processor; an old laptop takes longer. The page uses four workers with at least 8
+All but the marked row are from before `--fast-start` was added. These are cores of a fast processor; an old laptop takes longer. The page uses four workers with at least 8
 threads and 8 GB of memory, else two. It downloads about 50 MB, less when the server compresses it. The zip has 168 MB.
 
-Chrome and Firefox make the same game file, byte for byte. Compared with the file from
-`tools/convert.py`, 12548 of 12768 files in it are identical. The others are:
+Chrome and Firefox make the same game file, byte for byte (checked before `--fast-start`). Compared with the
+file from `tools/convert.py`, with `--fast-start` in both, 12555 of 12775 files in it are identical. The others are:
 
 - 143 Ogg sounds, because the ffmpeg version is another one. In the 36 that were checked, the
   length is the same and the distance to the original sound is equal within 0.01 dB.

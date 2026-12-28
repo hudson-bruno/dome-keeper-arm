@@ -69,7 +69,7 @@ def finish():
         return out
     patch_pck.half_textures = ready
     # The same as convert.py without settings.
-    sys.argv = ["patch_pck.py", GAME, "/out/domekeeper.pck", "--audio", "/audio", "--lean-monsters", "--near-borders", "--lighter-fog", "--prepare-effects",
+    sys.argv = ["patch_pck.py", GAME, "/out/domekeeper.pck", "--audio", "/audio", "--lean-monsters", "--near-borders", "--lighter-fog", "--prepare-effects", "--fast-start",
                 "--half-textures", "--free-maps", "--latin-only", "--screen-4x3"]
     patch_pck.main()
     with zipfile.ZipFile("/converter/port.zip") as port, zipfile.ZipFile("/out/port.zip", "w", zipfile.ZIP_DEFLATED) as out:
