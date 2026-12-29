@@ -59,6 +59,8 @@ try {
   await check("the copy is removed", kept(false));
   await page.unroute("**/worker.js");
   if (!(await page.textContent("footer")).includes("help \u00b7 Licences")) problems.push("a broken character in the footer");
+  await check("the heading font is loaded from the site", () => [...document.fonts].some((f) => f.status === "loaded"));
+  await check("the button text keeps its letters apart", () => getComputedStyle(document.querySelector("#drop .button")).fontVariantLigatures === "none");
   console.log("saving and removing tested");
   if (fs.existsSync(path.join(site, "source"))) {
     for (const start of ["licenses.html", "source/"]) {
