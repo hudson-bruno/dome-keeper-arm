@@ -5,50 +5,61 @@
 <title>Dome Keeper port: convert your game</title>
 <link rel="icon" href="data:,">
 <style>
-  :root { color-scheme: light dark; --ground: light-dark(#f4f0e8, #1b1917); --surface: light-dark(#fffdfa, #262320); --ink: light-dark(#2a2621, #ece6dc); --soft: light-dark(#6b645b, #a8a094);
-    --line: light-dark(#d9d3c8, #4a463f); --accent: light-dark(#8a4b12, #f0a650); --on-accent: light-dark(#fff, #1b1917); --tint: color-mix(in srgb, var(--accent) 12%, transparent); }
+  /* Our own colours and drawings, in the manner of a pixel-art mining game. Nothing here is taken from the game. */
+  @font-face { font-family: "Pixelify Sans"; src: url("fonts/pixelify-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  :root { color-scheme: dark; --ground: #15131f; --surface: #211e33; --raised: #2e2a47; --ink: #ece8f7; --soft: #aaa3c4; --line: #4a4470;
+    --accent: #f5b83d; --shade: #9c5f14; --on-accent: #1d1505; --px: 4px; --pixel: "Pixelify Sans", ui-monospace, "Cascadia Mono", Consolas, monospace; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { font: 17px/1.55 system-ui, sans-serif; margin: 0; padding: 3rem 1.25rem; background: var(--ground); color: var(--ink); }
   main { max-width: 40rem; margin: 0 auto; }
   header { text-align: center; }
-  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .75rem; text-wrap: balance; }
-  h2 { font-size: 1.3rem; line-height: 1.25; margin: 0 0 .25rem; }
-  h3 { font-size: 1rem; margin: 0 0 .9rem; }
+  h1, h2, h3, button, .button, #percent, .next li::before { font-family: var(--pixel); font-weight: 600; }
+  h1 { font-size: 2.1rem; line-height: 1.15; margin: 0 0 .75rem; text-wrap: balance; }
+  h2 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 .25rem; color: var(--accent); }
+  h3 { font-size: 1.15rem; margin: 0 0 .9rem; }
   header p { max-width: 34rem; margin: 0 auto 2rem; text-wrap: pretty; }
   a { color: var(--accent); }
-  code { font-size: .9em; overflow-wrap: anywhere; }
+  code { font-size: .9em; overflow-wrap: anywhere; background: var(--raised); padding: .05em .3em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .small { font-size: .875rem; color: var(--soft); }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem; }
-  .icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--tint); color: var(--accent); }
-  .icon svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  #drop { display: flex; flex-direction: column; align-items: center; gap: .35rem; position: relative; border: 2px dashed var(--line); border-radius: 10px; padding: 2rem 1rem; text-align: center; cursor: pointer; }
-  #drop.over, #drop:focus-within, #drop:hover { border-color: var(--accent); background: var(--tint); }
-  #drop .icon { margin-bottom: .4rem; }
-  #drop .button { margin-top: .75rem; }
+  /* A border of four shadows leaves the corners out, which gives every box stepped, pixel corners. */
+  .card, .icon, button, .button, progress, .next li::before { --edge: var(--line); box-shadow: 0 calc(-1 * var(--px)) var(--edge), 0 var(--px) var(--edge), calc(-1 * var(--px)) 0 var(--edge), var(--px) 0 var(--edge); }
+  .card { background: var(--surface); padding: 1.5rem; margin: var(--px); }
+  .icon { display: grid; place-items: center; width: 56px; height: 56px; background: var(--raised); color: var(--accent); }
+  .icon svg { width: 36px; height: 36px; fill: currentColor; shape-rendering: crispEdges; }
+  #drop { display: flex; flex-direction: column; align-items: center; gap: .35rem; position: relative; border: var(--px) dashed var(--line); padding: 2rem 1rem; text-align: center; cursor: pointer; }
+  #drop.over, #drop:focus-within, #drop:hover { border-color: var(--accent); background: var(--raised); }
+  #drop.over code, #drop:focus-within code, #drop:hover code { background: var(--surface); }
+  #drop .icon { margin-bottom: .6rem; }
+  #drop .button { margin-top: .9rem; }
   #pick { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  #pick:focus-visible + .button, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #pick:focus-visible + .button, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .help { margin: 1.25rem 0 0; }
-  button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font: inherit; padding: .5rem 1.2rem; border-radius: 8px; border: 1px solid var(--accent); background: none; color: inherit; cursor: pointer; }
-  #save, #drop .button { background: var(--accent); color: var(--on-accent); }
+  /* The fifth shadow is the dark lip under a button; a pressed button sinks onto it. */
+  button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: 1.1rem; padding: .4rem 1.2rem; margin: var(--px) var(--px) calc(2 * var(--px)); border: 0; border-radius: 0; background: var(--raised); color: var(--ink); cursor: pointer;
+    box-shadow: 0 calc(-1 * var(--px)) var(--edge), 0 var(--px) var(--edge), calc(-1 * var(--px)) 0 var(--edge), var(--px) 0 var(--edge), 0 calc(2 * var(--px)) var(--ground); }
+  #save, #drop .button { --edge: var(--shade); background: var(--accent); color: var(--on-accent); }
+  button:hover, #drop:hover .button { filter: brightness(1.12); }
+  button:active { transform: translateY(var(--px)); box-shadow: 0 calc(-1 * var(--px)) var(--edge), 0 var(--px) var(--edge), calc(-1 * var(--px)) 0 var(--edge), var(--px) 0 var(--edge); }
   .status { gap: 1rem; justify-content: space-between; align-items: baseline; }
   .status p { margin: 0; overflow-wrap: anywhere; }
-  #percent { color: var(--soft); font-variant-numeric: tabular-nums; }
-  progress { display: block; appearance: none; width: 100%; height: .6rem; margin-top: .6rem; border: 0; border-radius: 1rem; overflow: hidden; background: var(--tint); }
-  progress::-webkit-progress-bar { background: var(--tint); }
-  progress::-webkit-progress-value { background: var(--accent); border-radius: 1rem; }
-  progress::-moz-progress-bar { background: var(--accent); border-radius: 1rem; }
+  #percent { color: var(--accent); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  progress { display: block; appearance: none; width: calc(100% - 2 * var(--px)); height: 1.25rem; margin: calc(.6rem + var(--px)) var(--px) var(--px); border: 0; border-radius: 0; background: var(--ground); }
+  progress::-webkit-progress-bar { background: var(--ground); }
+  progress::-webkit-progress-value { background: repeating-linear-gradient(90deg, var(--accent) 0 12px, transparent 12px 16px); }
+  progress::-moz-progress-bar { background: repeating-linear-gradient(90deg, var(--accent) 0 12px, transparent 12px 16px); }
   .wait { margin: .75rem 0 0; }
-  .card > .icon { margin: 0 auto .75rem; }
+  .card > .icon { margin: var(--px) auto 1rem; }
   .actions { gap: .6rem; justify-content: center; flex-wrap: wrap; margin: 1.25rem 0 0; }
-  .next { text-align: left; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .next { text-align: left; margin-top: 1.5rem; padding-top: 1.25rem; border-top: var(--px) solid var(--line); }
   .next ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
-  .next li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: .75rem; counter-increment: step; }
-  .next li + li { margin-top: 1rem; }
-  .next li::before { content: counter(step); display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--tint); color: var(--accent); font-size: .875rem; font-weight: 600; }
+  .next li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 1rem; padding-left: var(--px); counter-increment: step; }
+  .next li + li { margin-top: 1.1rem; }
+  .next li::before { content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; font-size: 1.4rem; line-height: 1; background: var(--raised); color: var(--accent); }
   .next li p { margin: 0; } .next li p + p { margin-top: .5rem; }
   .next > p { margin: 1.25rem 0 0; }
-  #kept { display: flex; gap: .75rem 1.25rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 1.25rem; }
+  #kept { display: flex; gap: .75rem 1.25rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 1.5rem; }
   #kept p { margin: 0; flex: 1 1 16rem; }
   details { margin-top: 1.5rem; } summary { cursor: pointer; } pre { white-space: pre-wrap; font-size: .8rem; }
   footer { margin-top: 2.5rem; }
@@ -58,7 +69,7 @@
   [data-state=done] .card > .icon { display: grid; }
   [data-state=done] .card, [data-state=failed] .card { text-align: center; }
   [data-state=done] .status { color: var(--soft); }
-  @media (max-width: 30rem) { body { padding: 2rem 1rem; } h1 { font-size: 1.6rem; } .card { padding: 1rem; } }
+  @media (max-width: 30rem) { body { padding: 2rem 1rem; } h1 { font-size: 1.7rem; } .card { padding: 1rem; } }
 </style>
 <body data-state="start">
 <main>
@@ -69,7 +80,7 @@
 <div class="card">
   <div class="in start">
     <label id="drop">
-      <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span>
+      <span class="icon" aria-hidden="true"><svg viewBox="0 0 12 12"><path fill-rule="evenodd" d="M2 0h5v1h1v1h1v1h1v9H2zM3 1v10h6V4H6V1z"/></svg></span>
       <strong>Drop <code>domekeeper.pck</code> here</strong>
       <span class="small">The conversion needs about 500 MB of free disk space.</span>
       <input type="file" id="pick" accept=".pck">
@@ -77,7 +88,7 @@
     </label>
     <p class="help small">On Windows it is usually in <code>C:\Program Files (x86)\Steam\steamapps\common\Dome Keeper</code>. In Steam: right-click the game, Manage, Browse local files.</p>
   </div>
-  <span class="icon in done" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+  <span class="icon in done" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1 6h2v2H1zM3 8h2v2H3zM5 6h2v2H5zM7 4h2v2H7zM9 2h2v2H9z"/></svg></span>
   <h2 class="in done">Your port is ready</h2>
   <div class="status in working done failed"><p id="status" role="status"></p><span id="percent" class="in working"></span></div>
   <progress id="bar" class="in working" max="1" value="0" aria-label="Progress"></progress>
