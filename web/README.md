@@ -87,9 +87,5 @@ The page distributes other people's programs, so it has to follow their licences
 is under the GPL, version 2 or later: `build.py --sources` puts its complete source code, about 95 MB, and the licence next
 to the page. The workflow does that; never put a site online that was made without it.
 
-The look is our own: a dark palette, pixel corners drawn with CSS, two small icons drawn for this page, and the
-freely licensed font [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) for the headings, which `build.py` copies
-with its licence into `fonts/`. The font joins "fi" into one shape that reads as an A, so the page turns ligatures off. Nothing in it is taken from the game, and it has to stay that way.
-
 For a new version of ffmpeg.wasm, change `package.json` and `FFMPEG_WASM` in `build.py` together. For a new version of
 Pyodide, also change the links in `licenses.html`.
