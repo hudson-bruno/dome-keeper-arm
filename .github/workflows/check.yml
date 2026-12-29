@@ -29,11 +29,11 @@ jobs:
           cd tools
           python -c "import hy320; [hy320.stub(n) for n in {*hy320.AUTOLOADS, *hy320.LISTEN, 'PortNodes', 'PortTreeMenu'}]"
       - name: The zip for players
-        run: tools/package.sh build/dome-keeper-port.zip
+        run: tools/package.sh build/dome-keeper-arm.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: dome-keeper-port
-          path: build/dome-keeper-port.zip
+          name: dome-keeper-arm
+          path: build/dome-keeper-arm.zip
 
   web:
     runs-on: ubuntu-latest

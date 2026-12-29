@@ -5,7 +5,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 
-const site = path.resolve(import.meta.dirname, "../build/site"), base = "/dome-keeper-port/"; // in a folder, as on GitHub Pages
+const site = path.resolve(import.meta.dirname, "../build/site"), base = "/dome-keeper-arm/"; // in a folder, as on GitHub Pages
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm" };
 const server = http.createServer((request, response) => {
   let file = path.join(site, decodeURIComponent(request.url.split("?")[0].slice(base.length)));

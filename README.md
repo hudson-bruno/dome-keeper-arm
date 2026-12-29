@@ -44,7 +44,7 @@ original or modified. You need:
 
 For the R36S and other PortMaster devices:
 
-1. Download `dome-keeper-port-….zip` from the [releases](../../releases) and unpack it.
+1. Download `dome-keeper-arm-….zip` from the [releases](../../releases) and unpack it.
    GitHub's own "Download ZIP" button and "Source code" files lack a part that the device
    needs.
 2. Double-click `convert.bat`. It finds the game in your Steam library; if it does not, drop
