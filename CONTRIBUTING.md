@@ -39,7 +39,11 @@ what no longer matches, test on a device and only then add the checksum.
 
 ## Releases
 
-A tag such as `v1.0.0` makes a draft release on GitHub with the zip for players. Read it, try the
-zip on a device and then publish it. `tools/package.sh` makes the same zip on your own computer:
-the converter and the port folders with the memory library already built, without the game.
-Attach only this file to a release.
+1. Write the notes in `docs/releases/v1.0.0.md`, with the number of the new version, and merge them.
+2. Try the zip on a device. `tools/package.sh` makes it on your own computer: the converter and the port folders with
+   the memory library already built, without the game.
+3. The owner starts the workflow [Publish](.github/workflows/release.yml) under Actions and types the version. It runs all
+   checks, makes the tag and the release with the zip, and puts the web page online.
+
+If a run stops after the release is out, use "Re-run failed jobs" or the workflow "Web page". For a release by hand,
+attach only the zip from `tools/package.sh`.
