@@ -6,7 +6,7 @@
 <link rel="icon" href="data:,">
 <style>
   /* Our own colours and drawings, in the manner of a pixel-art mining game. Nothing here is taken from the game. */
-  @font-face { font-family: "Pixelify Sans"; src: url("fonts/pixelify-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Pixelify Sans"; src: url("fonts/pixelify-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   :root { color-scheme: dark; --ground: #15131f; --surface: #211e33; --raised: #2e2a47; --ink: #ece8f7; --soft: #aaa3c4; --line: #4a4470;
     --accent: #f5b83d; --shade: #9c5f14; --on-accent: #1d1505; --px: 4px; --pixel: "Pixelify Sans", ui-monospace, "Cascadia Mono", Consolas, monospace; }
   * { box-sizing: border-box; }
@@ -14,7 +14,9 @@
   body { font: 17px/1.55 system-ui, sans-serif; margin: 0; padding: 3rem 1.25rem; background: var(--ground); color: var(--ink); }
   main { max-width: 40rem; margin: 0 auto; }
   header { text-align: center; }
-  h1, h2, h3, button, .button, #percent, .next li::before { font-family: var(--pixel); font-weight: 600; }
+  /* Without ligatures, because the font joins "fi" into a shape that reads as an A. Its 2 and 5 are easy to misread, so numbers use another font. */
+  h1, h2, h3, button, .button { font-family: var(--pixel); font-weight: 400; font-variant-ligatures: none; }
+  #percent, .next li::before { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 700; }
   h1 { font-size: 2.1rem; line-height: 1.15; margin: 0 0 .75rem; text-wrap: balance; }
   h2 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 .25rem; color: var(--accent); }
   h3 { font-size: 1.15rem; margin: 0 0 .9rem; }
@@ -56,7 +58,7 @@
   .next ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
   .next li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 1rem; padding-left: var(--px); counter-increment: step; }
   .next li + li { margin-top: 1.1rem; }
-  .next li::before { content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; font-size: 1.4rem; line-height: 1; background: var(--raised); color: var(--accent); }
+  .next li::before { content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; font-size: 1.1rem; line-height: 1; background: var(--raised); color: var(--accent); }
   .next li p { margin: 0; } .next li p + p { margin-top: .5rem; }
   .next > p { margin: 1.25rem 0 0; }
   #kept { display: flex; gap: .75rem 1.25rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 1.5rem; }

@@ -4,7 +4,7 @@ Run "npm ci" in this folder first. Usage: build.py [--sources] [--serve [port]]
 from concurrent.futures import ThreadPoolExecutor
 import hashlib, http.server, json, os, re, shutil, stat, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SITE = os.path.join(ROOT, "build", "site"); PARTS = os.path.join(HERE, "node_modules")
-FONT = "pixelify-sans-latin-600-normal.woff2"  # the headings; index.html and licenses.html name it
+FONT = "pixelify-sans-latin-400-normal.woff2"  # the headings; index.html and licenses.html name it
 PYODIDE = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
 
 def numpy():
