@@ -1,9 +1,9 @@
-# Web page (prototype)
+# Web page
 
 A page that converts the player's own `domekeeper.pck` in the browser and gives back a zip
 with the whole port folder for the R36S and other PortMaster devices. Nothing is uploaded:
 the page only reads its own files, and the conversion runs on the player's computer. It is
-not published yet.
+online at <https://hudson-bruno.github.io/dome-keeper-arm/>.
 
 It runs the same Python files as `tools/convert.py`, with
 [Pyodide](https://pyodide.org) (Python for the browser) and
@@ -81,7 +81,6 @@ runs it after each release. Both run only by hand, and stop with a message while
 1. Make the repository public.
 2. Under Settings, Pages, choose "GitHub Actions" as the source. A workflow may not do this first step itself.
 3. Under Actions, Web page, choose "Run workflow" after a change that players should get before the next release.
-   The workflow has not run yet, so check the first page that it makes.
 
 The page distributes other people's programs, so it has to follow their licences. `licenses.html` names them. ffmpeg.wasm
 is under the GPL, version 2 or later: `build.py --sources` puts its complete source code, about 95 MB, and the licence next
