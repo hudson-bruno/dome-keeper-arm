@@ -4,7 +4,6 @@ Run "npm ci" in this folder first. Usage: build.py [--sources] [--serve [port]]
 from concurrent.futures import ThreadPoolExecutor
 import hashlib, http.server, json, os, re, shutil, stat, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); SITE = os.path.join(ROOT, "build", "site"); PARTS = os.path.join(HERE, "node_modules")
-FONT = "pixelify-sans-latin-400-normal.woff2"  # the headings; index.html and licenses.html name it
 PYODIDE = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
 
 def numpy():
@@ -76,12 +75,10 @@ def sources():
 """)
 
 def main():
-    for folder in ("pyodide", "ffmpeg", "fonts"): os.makedirs(os.path.join(SITE, folder), exist_ok=True)
+    for folder in ("pyodide", "ffmpeg"): os.makedirs(os.path.join(SITE, folder), exist_ok=True)
     for name in ("index.html", "licenses.html", "main.js", "worker.js", "bridge.py"): shutil.copy(os.path.join(HERE, name), SITE)
     for name in PYODIDE: shutil.copy(os.path.join(PARTS, "pyodide", name), os.path.join(SITE, "pyodide"))
     for name in ("ffmpeg-core.js", "ffmpeg-core.wasm"): shutil.copy(os.path.join(PARTS, "@ffmpeg", "core", "dist", "esm", name), os.path.join(SITE, "ffmpeg"))
-    font = os.path.join(PARTS, "@fontsource", "pixelify-sans")
-    shutil.copy(os.path.join(font, "files", FONT), os.path.join(SITE, "fonts")); shutil.copy(os.path.join(font, "LICENSE"), os.path.join(SITE, "fonts", "LICENSE.txt"))
     numpy(); port()
     if "--sources" in sys.argv: sources()
     with zipfile.ZipFile(os.path.join(SITE, "converter.zip"), "w", zipfile.ZIP_DEFLATED) as z:
@@ -93,7 +90,7 @@ def main():
 
 def serve(port):
     class Handler(http.server.SimpleHTTPRequestHandler):
-        extensions_map = {".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm", ".woff2": "font/woff2", ".txt": "text/plain", ".json": "application/json", "": "application/octet-stream"}
+        extensions_map = {".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", "": "application/octet-stream"}
         def __init__(self, *args): super().__init__(*args, directory=SITE)
         def log_message(self, *args): pass
     print(f"http://localhost:{port}", flush=True)
