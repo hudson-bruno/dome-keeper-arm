@@ -3,7 +3,7 @@
 # It holds only our own files, as committed: a converted game in the folder cannot get in. Needs git, clang, lld and python3.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-out=$(realpath -m "${1:-build/dome-keeper-port.zip}")
+out=$(realpath -m "${1:-build/dome-keeper-arm.zip}")
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 tools/check_content.sh
 mkdir -p "$(dirname "$out")"
