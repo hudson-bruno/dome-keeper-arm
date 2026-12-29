@@ -1,21 +1,65 @@
-name: Release
+name: Publish
 
-# A version tag makes a draft release with the zip for players. The owner reads it and publishes it by hand.
+# Publishes a version: the checks, the tag, the release with the zip for players, and then the web page.
+# Only by hand: Actions, Publish, Run workflow. The notes have to be in docs/releases/<version>.md.
+# Before the first time, make the repository public and choose "GitHub Actions" as the source under Settings, Pages: the workflow may not do that itself.
 # Runs without the game: nothing here may need, download or upload a game file.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish
+        required: true
+        default: v0.9.0
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: publish
 
 jobs:
-  release:
+  ready:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y clang lld
-      - run: tools/package.sh "build/dome-keeper-arm-$GITHUB_REF_NAME.zip"
-      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes "build/dome-keeper-arm-$GITHUB_REF_NAME.zip"
+      - run: .github/scripts/can_publish.sh "$VERSION"
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+
+  check:
+    needs: ready
+    uses: ./.github/workflows/check.yml
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The zip that the checks have made
+        uses: actions/download-artifact@v4
+        with:
+          name: dome-keeper-arm
+          path: build
+      - run: mv build/dome-keeper-arm.zip "build/dome-keeper-arm-$VERSION.zip"
+      - name: The tag and the release
+        run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "docs/releases/$VERSION.md" "build/dome-keeper-arm-$VERSION.zip"
+      - run: |
+          gh release view "$VERSION" --json url --jq '"Published: " + .url' >> "$GITHUB_STEP_SUMMARY"
+
+  page:
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

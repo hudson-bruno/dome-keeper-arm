@@ -75,12 +75,12 @@ not unpacked and started from the ports menu there. Its other files are the same
 
 ## Publishing
 
-The workflow [Web page](../.github/workflows/pages.yml) puts the page on GitHub Pages. It only runs by hand, and does
-nothing while the repository is private.
+The workflow [Web page](../.github/workflows/pages.yml) puts the page on GitHub Pages. [Publish](../.github/workflows/release.yml)
+runs it after each release. Both run only by hand, and stop with a message while the repository is private or Pages is not set up.
 
 1. Make the repository public.
-2. Under Settings, Pages, choose "GitHub Actions" as the source.
-3. Under Actions, Web page, choose "Run workflow". Do the same after a change that players should get.
+2. Under Settings, Pages, choose "GitHub Actions" as the source. A workflow may not do this first step itself.
+3. Under Actions, Web page, choose "Run workflow" after a change that players should get before the next release.
    The workflow has not run yet, so check the first page that it makes.
 
 The page distributes other people's programs, so it has to follow their licences. `licenses.html` names them. ffmpeg.wasm

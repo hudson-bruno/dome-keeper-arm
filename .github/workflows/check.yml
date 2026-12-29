@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call: # from Publish, which gives players the zip made here
 
 permissions:
   contents: read
@@ -30,6 +31,19 @@ jobs:
           python -c "import hy320; [hy320.stub(n) for n in {*hy320.AUTOLOADS, *hy320.LISTEN, 'PortNodes', 'PortTreeMenu'}]"
       - name: The zip for players
         run: tools/package.sh build/dome-keeper-arm.zip
+      - name: The zip is complete and has no game file
+        run: |
+          python - build/dome-keeper-arm.zip <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert z.testzip() is None, "a damaged file"
+              files = {i.filename: i.file_size for i in z.infolist()}
+          needed = {"convert.bat", "README.md", "LICENSE", "tools/convert.py", "port/Dome Keeper.sh", "port/domekeeper/memtrim.so", "port-hy320/domekeeper/memtrim.so"}
+          assert needed <= files.keys(), f"missing: {needed - files.keys()}"
+          large = [n for n, size in files.items() if n.endswith(".pck") or size > 100000]
+          assert not large, f"does not belong in the zip: {large}"
+          print(len(files), "files,", sum(files.values()), "bytes")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: dome-keeper-arm
